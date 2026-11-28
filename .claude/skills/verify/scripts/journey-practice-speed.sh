@@ -1,8 +1,9 @@
 #!/bin/zsh
 # Journey practice-speed: a new Song with an 8 s synthetic Backing Track, set_practice_speed 80,
 # checking that it is outside history and song.json, that playback switches to it once rendered and
-# then moves the playhead at 0.8 times real time, that an out-of-range value is an explicit Error,
-# and that 100 plays the Song's own audio at once.
+# then moves the playhead at 0.8 times real time, that record is refused and an export is the
+# Song's own 8 s at 80% (issue #213), that an out-of-range value is an explicit Error, and that 100
+# plays the Song's own audio at once.
 # Usage: .claude/skills/verify/scripts/journey-practice-speed.sh [run-dir]   (default: build/verify/latest)
 # Needs a running app from launch.sh with no Song open (it opens its own). It plays, with the
 # Master at its minimum.
@@ -42,6 +43,24 @@ SPEED="$(python3 -I -c "print(round(($P2 - $P1) / (($T2 - $T1) * $RATE), 3))")"
 echo "measured speed $SPEED" >>"$EVIDENCE/checks.txt"
 check_cmd "the playhead moved at about 0.8 times real time ($SPEED)" "python3 -I -c 'import sys; sys.exit(0 if 0.7 <= $SPEED <= 0.9 else 1)'"
 
+# Rehearsal only (issue #213): record is refused, and an export plays at 100%.
+RECORD_REFUSED="$("$CTL" --socket "$SOCKET" record 2>&1)"
+echo "$RECORD_REFUSED" >"$EVIDENCE/record-refused.json"
+check "record at 80% is refused with ui.at_practice_speed" "$RECORD_REFUSED" '.ok == false and .error.code == "ui.at_practice_speed"'
+check "the app state names the refusal" "$(state refused activity)" '.refused.record == "ui.at_practice_speed" and .activity.kind == "idle"'
+EXPORTED="$EVIDENCE/export-at-80.wav"
+rm -f "$EXPORTED"
+ctl show_export shown=true >/dev/null
+ctl set_export_format format=wav >/dev/null
+ctl set_export_destination "path=$EXPORTED" >/dev/null
+ctl export >/dev/null
+activity_started
+wait_finish export 60000
+afinfo "$EXPORTED" >"$EVIDENCE/afinfo-export-at-80.txt" 2>&1
+check_cmd "the export at 80% lasts the Song's 8 s, not 10 s (within 0.01 s)" \
+    "awk '/estimated duration/ { f = 1; d = \$3 - 8; ok = (d <= 0.01 && -d <= 0.01) } END { exit !(f && ok) }' \"$EVIDENCE/afinfo-export-at-80.txt\""
+check "Practice Speed is still 80% after the export" "$(state transport)" '.transport.practice_speed == 80'
+
 REFUSED="$("$CTL" --socket "$SOCKET" set_practice_speed speed_percent=126 2>&1)"
 echo "$REFUSED" >"$EVIDENCE/out-of-range.json"
 check "126 is refused with song.practice_speed_out_of_range" "$REFUSED" '.ok == false and .error.code == "song.practice_speed_out_of_range"'
@@ -49,5 +68,6 @@ check "the refused value changed nothing" "$(state transport)" '.transport.pract
 
 ctl set_practice_speed speed_percent=100 >/dev/null
 check "100% plays the Song's own audio at once" "$(state transport)" '.transport.practice_speed == 100 and .transport.heard_practice_speed == 100 and .transport.practice_rendering == false'
+check "at 100% record may run again" "$(state refused)" '.refused.record == null'
 snapshot final song history transport
 journey_end

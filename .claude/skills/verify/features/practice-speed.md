@@ -11,6 +11,7 @@ Practice Speed plays the whole Song slower or faster, from 25% to 125%, without 
 - `practice-speed-refused`: a value outside 25…125, or not a whole number, is an Error over the socket (`song.practice_speed_out_of_range`, `control.bad_field`). It is refused while a Pass, a Separation or a conversion runs.
 - `practice-speed-back-to-100`: 100% plays the Song's own audio at once, and the renders are deleted.
 - `practice-speed-transpose`: a Transpose change at a Practice Speed renders the Backing Tracks again at the new Transpose.
+- `practice-speed-rehearsal-only` (issue #213): while Practice Speed is not 100%, `record` and `record_again` are refused with `ui.at_practice_speed` (`/refused/record`); the Record button is unavailable with the tooltip "Set Practice Speed to 100% to record". Export always plays at 100%, and the Export sheet says "Practice Speed is ignored; Export plays at 100%". Edit mode's Video Preview shows neither the camera nor playback, only "Video paused at 80% Practice Speed", and resumes at 100%.
 
 ## How to get to it (user POV)
 
@@ -28,8 +29,9 @@ Run `.claude/skills/verify/scripts/journey-practice-speed.sh`. It exits 0 when e
 1. `new_song_at`, the Master volume to its minimum, then `import_files` with an 8 s synthetic WAV.
 2. `set_practice_speed speed_percent=80`: `/transport/practice_speed` is 80 and the undo label is unchanged. Then `wait pointer=/transport/practice_rendering equals=false`: `/transport/heard_practice_speed` is 80, and neither `song.json` nor the package has a render or the value.
 3. `play_or_stop`, two `/transport/position` reads 1 s apart, `play_or_stop`: the playhead moved at 0.7…0.9 times real time.
-4. `set_practice_speed speed_percent=126` answers `song.practice_speed_out_of_range` and changes nothing.
-5. `set_practice_speed speed_percent=100`: heard at once, with no render running.
+4. `record` answers `ui.at_practice_speed` and `/refused/record` names it. A WAV `export` at 80% lasts the Song's 8 s (afinfo), not 10 s, and Practice Speed stays 80%.
+5. `set_practice_speed speed_percent=126` answers `song.practice_speed_out_of_range` and changes nothing.
+6. `set_practice_speed speed_percent=100`: heard at once, with no render running, and `/refused/record` is null.
 
 ## Gotchas
 
@@ -37,4 +39,5 @@ Run `.claude/skills/verify/scripts/journey-practice-speed.sh`. It exits 0 when e
 - The render folder is under the system temp folder (`overdub-practice-<uuid>`), not in the package; the app state does not name it. Tests check that it is outside the package and deleted when the Song closes (`tests/ui/OpenSongPracticeSpeedTest.cpp`).
 - The silent-until-rendered source, the switch at the same Song time, a failed render and the Transpose interplay are **unverified** in the real app: no journey drives them. Tests cover them (`tests/ui/OpenSongPracticeSpeedTest.cpp`, `tests/engine/EnginePracticeSpeedTest.cpp`).
 - What a render sounds like is not checked here. `tests/song/PracticeSpeedRenderTest.cpp` measures a sine and an impulse (ADR 0005).
-- Record and Export at a Practice Speed other than 100%, and the Video Preview, are issue #213.
+- The Video Preview's paused note is **unverified** in the real app: the app state does not report it. `tests/ui/VideoPreviewTest.cpp` covers it.
+- Record mode's stage is not paused at a Practice Speed (issue #213 names only the Video Preview).

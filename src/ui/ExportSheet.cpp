@@ -201,6 +201,9 @@ ExportSheet::ExportSheet()
     destinationLabel.setMinimumHorizontalScale (0.7f);
     replacesLabel.setColour (juce::Label::textColourId, colours::dimText);
     replacesLabel.setFont (juce::FontOptions (11.0f));
+    practiceSpeedNote.setText (practiceSpeedIgnoredText, juce::dontSendNotification);
+    practiceSpeedNote.setColour (juce::Label::textColourId, colours::dimText);
+    practiceSpeedNote.setFont (juce::FontOptions (11.0f));
 
     const std::pair<juce::ToggleButton*, exporting::ExportFormat> formatButtons[] {
         { &wavButton, exporting::ExportFormat::wav },
@@ -250,7 +253,7 @@ ExportSheet::ExportSheet()
         button->setWantsKeyboardFocus (false);
     for (juce::Component* child : { (juce::Component*) &title, (juce::Component*) &formatHeading, (juce::Component*) &spanBar, (juce::Component*) &spanLabel, (juce::Component*) &destinationHeading, (juce::Component*) &destinationLabel, (juce::Component*) &chooseButton, (juce::Component*) &cancelButton, (juce::Component*) &exportButton })
         addAndMakeVisible (child);
-    for (juce::Component* child : { (juce::Component*) &videoTakeHeading, (juce::Component*) &videoTakePicker, (juce::Component*) &noVideoTakesLabel, (juce::Component*) &lengthHeading, (juce::Component*) &replacesLabel })
+    for (juce::Component* child : { (juce::Component*) &videoTakeHeading, (juce::Component*) &videoTakePicker, (juce::Component*) &noVideoTakesLabel, (juce::Component*) &lengthHeading, (juce::Component*) &replacesLabel, (juce::Component*) &practiceSpeedNote })
         addChildComponent (child);
     show (shown);
 }
@@ -397,6 +400,7 @@ void ExportSheet::updateControls()
     for (auto& button : loopButtons)
         button->setVisible (lengthShown);
     replacesLabel.setVisible (shown.replacesExisting);
+    practiceSpeedNote.setVisible (shown.atPracticeSpeed);
     exportButton.setEnabled (canExport());
     exportButton.setTooltip (shown.exportRefusal.has_value() ? juce::String::fromUTF8 (unavailableReason (*shown.exportRefusal).c_str()) : juce::String());
 }
@@ -459,6 +463,8 @@ void ExportSheet::resized()
     exportButton.setBounds (actions.removeFromRight (100));
     actions.removeFromRight (6);
     cancelButton.setBounds (actions.removeFromRight (90));
+    actions.removeFromRight (6);
+    practiceSpeedNote.setBounds (actions);
 }
 
 void ExportSheet::paint (juce::Graphics& g)

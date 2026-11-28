@@ -208,6 +208,9 @@ constexpr std::array presentedSongOps { Record::op, RecordAgain::op, Export::op,
 // What plays while Transposing is not the Song's Transpose: a Pass or an export would not match it.
 constexpr std::array waitForTranspose { Record::op, RecordAgain::op, ShowExport::op, Export::op };
 
+// What records a Pass: refused at a Practice Speed other than 100% (ADR 0009).
+constexpr std::array refusedAtPracticeSpeed { Record::op, RecordAgain::op };
+
 // What Transcribe mode refuses: every gesture that changes a Clip, and the arrow keys' nudge.
 constexpr std::array refusedWhileTranscribing { MoveClip::op, TrimClipStart::op, TrimClipEnd::op, SetClipFadeIn::op, SetClipFadeOut::op,
                                                 SetClipGain::op, SplitSelectedClip::op, DeleteSelection::op, TakeLaneClick::op, Nudge::op };
@@ -273,6 +276,8 @@ std::optional<Refusal> refusalOfSongOp (std::string_view op, const Running& runn
             return Refusal { std::move (*refused), presented };
     if (auto refused = activityRefusal (*running.song, *found->gesture))
         return Refusal { std::move (*refused), presented };
+    if (running.atPracticeSpeed && std::ranges::contains (refusedAtPracticeSpeed, op))
+        return Refusal { core::Error { "ui.at_practice_speed", "a Pass records only at Practice Speed 100%", { { "op", std::string (op) } } }, presented };
     if (running.transposing && std::ranges::contains (waitForTranspose, op))
         return Refusal { core::Error { "ui.transposing", "waits until the Backing Tracks are transposed", { { "op", std::string (op) } } }, presented };
     return std::nullopt;
@@ -310,6 +315,8 @@ std::string unavailableReason (std::string_view code)
 {
     if (code == "ui.transposing")
         return "Transposing\xe2\x80\xa6";
+    if (code == "ui.at_practice_speed")
+        return "Set Practice Speed to 100% to record";
     if (code == "ui.stop_recording_first")
         return "Stop recording first";
     if (code == "ui.export_running")

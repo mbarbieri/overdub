@@ -29,6 +29,9 @@ struct Running
     // The open Song's playback is not at its Transpose yet (OpenSong::isTransposing): record,
     // record_again, export and show_export wait for it.
     bool transposing = false;
+    // The open Song is set to a Practice Speed other than 100% (Listening::isAtPracticeSpeed): a
+    // Pass would put its Takes on a stretched timeline (ADR 0009).
+    bool atPracticeSpeed = false;
     // The window shows Transcribe mode: the Clip edits and nudge are refused (ui.transcribing).
     bool transcribing = false;
     // The window shows Record mode: the Marker edits are refused (ui.record_mode).
