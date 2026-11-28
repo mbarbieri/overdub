@@ -5,21 +5,11 @@
 
 #include <optional>
 
-// The Selection (GLOSSARY.md, issue #259): the one Clip, Video Take, Marker or Loop the user has
-// picked to act on, held by ui::SongView while the Song is open and never saved with it. These are
-// its rules, as pure functions of what is held, the Song and the window's mode:
-//
-// - Picking one clears whatever was selected. Record mode never selects a Marker or a Loop
-//   (picking one there moves the record point), and Transcribe mode never selects a Loop (picking
-//   one activates it, which is the Song's setting, not the Selection). A Clip or a Video Take is
-//   selected in every mode.
-// - A click on nothing (a pick of none) clears the Selection; an empty Loop/Marker strip clears only
-//   a selected Marker or Loop.
-// - The Selection is held by id and read against the Song (resolvedSelection): an id the Song no
-//   longer has reads as none, and reads again once an undo or redo brings it back. It survives a
-//   change of mode.
-// - Backspace deletes nothing in Record mode, the Selection in Edit mode, and in Transcribe mode the
-//   selected Marker or else the active Loop (deleteTarget).
+// The Selection (GLOSSARY.md): the one Clip, Video Take, Marker or Loop the user has picked to act
+// on, held by ui::SongView while the Song is open and never saved with it. These are its rules, as
+// pure functions of what is held, the Song and the window's mode. It is held by id and read
+// against the Song (resolvedSelection): an id the Song no longer has reads as none, and reads again
+// once an undo or redo brings it back.
 namespace overdub::ui
 {
 enum class SelectionKind

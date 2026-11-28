@@ -8,9 +8,8 @@
 #include <string>
 #include <vector>
 
-// The audio device choice for this machine (issue #24). It is a per-machine setting, never part
-// of the Song: a Song moved to another Mac plays through that Mac's device. Stored as JSON in
-// ~/Library/Application Support/Overdub/audio-device.json.
+// The audio device choice for this machine. It is a per-machine setting, never part of the Song.
+// Stored as JSON in ~/Library/Application Support/Overdub/audio-device.json.
 namespace overdub::engine
 {
 // Empty strings and zeros mean "the system default".
@@ -48,8 +47,8 @@ juce::AudioDeviceManager::AudioDeviceSetup toAudioDeviceSetup (const DeviceSetti
 DeviceSettings deviceSettingsFrom (const juce::String& deviceType, const juce::AudioDeviceManager::AudioDeviceSetup& setup);
 
 //==============================================================================
-// Device changes (issue #41, ADR 0004 amendment). Overdub follows this machine's saved choice, not
-// the system default: a default that changes is ignored while the saved choice runs.
+// Device changes (ADR 0004 amendment). Overdub follows this machine's saved choice, not the system
+// default: a default that changes is ignored while the saved choice runs.
 
 // The device names of the current device type, as JUCE lists them now.
 struct AvailableDevices

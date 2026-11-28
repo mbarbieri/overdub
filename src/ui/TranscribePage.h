@@ -19,29 +19,13 @@
 #include <string>
 #include <vector>
 
-// Transcribe mode's page (issue #225, ADR 0010, prototype/transcribe-mode variant D with C's
-// overview): a whole-Song overview strip on top, with the heard mix's waveform and a rectangle for
-// the visible window; under it the ruler over one tall, zoomable waveform of the heard mix
-// (ui/TranscribeGeometry.h transcribeColumns: the Focus Track under its name, or the heard
-// Transcribe Mix); and at the right the Transcribe column with Practice Speed, Transpose and the
-// Track list of the Focus Track and the Transcribe Mix (issue #226), which
-// set_transcribe_column_visible (I) shows or hides.
+// Transcribe mode's page (ADR 0010): a whole-Song overview strip on top; under it the ruler over
+// one tall, zoomable waveform of the heard mix (ui/TranscribeGeometry.h transcribeColumns); the Loop
+// cards and Markers list at the left; and the Transcribe column at the right.
 //
-// Gestures, each an Intent through onIntent (ADR 0008): clicking or dragging the overview moves
-// the window there (set_transcribe_view); the wheel scrolls time, and command-wheel or a trackpad
-// pinch zooms around the pointer (set_transcribe_view), in until about 2 s fills the width;
-// clicking or dragging the ruler or the waveform seeks (seek); a whole number typed into the
-// column's fields runs set_practice_speed or set_transpose, as the top bar's do (the Transpose
-// cents field, issue #232, runs set_transpose with the Song's semitones kept); the octave buttons
-// (−1, 0, +1, +2, issue #233) run set_octave_shift for the Focus Track; the FILTER row's On toggle
-// and its low and high cut fields (whole Hz, issue #234) run set_band_filter for the Focus Track
-// with its other values kept; a Track row's ◎
-// runs set_focus_track (none on the Focus Track's own ◎), its M set_transcribe_mute and its S
-// set_transcribe_solo. The Loop/Marker strip over the ruler (ui/MarkerStrip.h) runs the Marker and
-// Loop gestures (issues #227, #228); the left column's Loop cards (ui/LoopViews.h) run select_loop
-// and its Markers list below them select_marker. The view is
-// transient UI state, never in the Song; the page changes it only when the handler calls setView,
-// and while playing when Follow scrolls it (issue #266).
+// Every gesture is an Intent through onIntent (ADR 0008). The view is transient UI state, never in
+// the Song; the page changes it only when the handler calls setView, and while playing when Follow
+// scrolls it.
 namespace overdub::ui
 {
 struct TranscribePageState
@@ -63,7 +47,7 @@ struct TranscribePageState
     // The selected Marker (SongView::selected (SelectionKind::marker)), and whether the strip edits Markers.
     std::optional<song::Id> selectedMarker;
     bool markersEditable = false;
-    // The pending Loop start ([), issue #228.
+    // The pending Loop start.
     std::optional<song::SampleCount> pendingLoopStart;
 };
 
@@ -219,10 +203,10 @@ public:
     void setView (song::SampleCount firstSample, song::SampleCount samplesPerPixel);
     // The view as shown: what setView asked for, clamped to the current Song and width.
     TimelineView view() const;
-    // Follow (issue #266, ui/Follow.h): while playing, the waveform holds the playhead a fifth of
-    // its width in. A hand-made view change (set_transcribe_view) calls viewSetByHand with the
-    // playhead now, which pauses Follow when it would move the view; resumeFollow is the next play
-    // or a seek, and show resumes it once Follow would leave the view where it is.
+    // Follow (ui/Follow.h): while playing, the waveform holds the playhead a fifth of its width in. A
+    // hand-made view change (set_transcribe_view) calls viewSetByHand with the playhead now, which
+    // pauses Follow when it would move the view; resumeFollow is the next play or a seek, and show
+    // resumes it once Follow would leave the view where it is.
     void viewSetByHand (song::SampleCount playhead) { follow.viewSetByHand (view().firstSample, followedFirstSample (playhead)); }
     void resumeFollow (FollowResume reason) { follow.resume (reason); }
     bool isFollowPaused() const { return follow.isPaused(); }

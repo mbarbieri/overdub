@@ -4,7 +4,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-// The main window's few colours, after the prototype on prototype/main-window (issue #9).
+// The main window's few colours.
 namespace overdub::ui::colours
 {
 inline const juce::Colour background { 0xff1c1c1e };
@@ -25,8 +25,7 @@ inline const juce::Colour videoTake { 0xff8a5a8a };
 inline const juce::Colour onTrackColour { 0xff1c1c1e };
 } // namespace overdub::ui::colours
 
-// A Track's own colour (issue #137, song/TrackColours.h), on its Edit header and Record row
-// stripes, its Clips, its Take Lanes and its Mixer strip.
+// A Track's own colour (song/TrackColours.h).
 namespace overdub::ui
 {
 // The width of the colour stripe along the left edge of an Edit Track header and a Record row.

@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-// The overdub-separate command (ADR 0007, issue #113):
+// The overdub-separate command (ADR 0007):
 //
 //     overdub-separate <model.onnx> <input audio file> <output folder>
 //

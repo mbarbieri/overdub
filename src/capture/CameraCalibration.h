@@ -14,7 +14,7 @@
 // Never part of a Song; a Video Take keeps the value applied, in samples. Stored as JSON in
 // ~/Library/Application Support/Overdub/camera-calibration.json:
 //   { "version": 1, "offsets": [ { "camera_id", "output_device", "offset_ms" } ] }
-// A camera with no stored offset uses 0 until the calibration flow (slice 18) measures one.
+// A camera with no stored offset uses 0.
 namespace overdub::capture
 {
 struct CameraCalibrationKey
@@ -41,9 +41,9 @@ core::Expected<std::optional<double>> findCameraCalibration (const juce::File& f
 // capture.camera_calibration_write_failed (path).
 core::Expected<void> writeCameraCalibration (const juce::File& file, const CameraCalibrationKey& key, double offsetMs);
 
-// The calibration to store after a clap measurement (issue #39): the calibration the measured
-// Video Take was placed with (in samples at the Song's rate) plus the clap test's mean offset
-// (positive: the video was still late), in ms.
+// The calibration to store after a clap measurement: the calibration the measured Video Take was
+// placed with (in samples at the Song's rate) plus the clap test's mean offset (positive: the video
+// was still late), in ms.
 double calibratedCameraOffsetMs (song::SampleCount appliedSamples, int sampleRate, double meanOffsetMs);
 
 // The offset in whole samples at this rate, rounded to the nearest.

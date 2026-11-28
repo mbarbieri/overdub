@@ -7,14 +7,10 @@
 
 #include <vector>
 
-// Record mode's Backing Track look-ahead strip (issue #32, issue #9 resolution). Thin: it draws
-// what ui/RecordView.h computes.
+// Record mode's Backing Track look-ahead strip. Thin: it draws what ui/RecordView.h computes.
 namespace overdub::ui
 {
-// "BACKING TRACK · WHAT'S COMING" over a 30 s window of the audible Backing Track envelope, the
-// past 20% shaded, the playhead fixed at 20% (red while a Pass records), every 5 s labelled, the
-// running Pass tinted red up to the playhead, the record point marked during pre-roll, and the
-// countdowns in the corners.
+// A 30 s window of the audible Backing Track envelope, the playhead fixed at 20%.
 class LookAheadStrip final : public juce::Component
 {
 public:

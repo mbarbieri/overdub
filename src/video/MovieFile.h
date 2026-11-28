@@ -7,7 +7,7 @@
 
 #include <memory>
 
-// A Video Take's movie for playback (ADR 0003, issue #36), read through AVAssetReader.
+// A Video Take's movie for playback (ADR 0003), read through AVAssetReader.
 // Movie time 0 is the first frame's PTS, as the capture side wrote it (capture/MovieWriter.h).
 //
 // Threads: one thread at a time (the message thread in the app).

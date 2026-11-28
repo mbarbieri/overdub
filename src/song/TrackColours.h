@@ -7,9 +7,9 @@
 #include <string_view>
 #include <vector>
 
-// Track colours (issue #137): every Track has a pastel colour, chosen when the Track is created.
-// The Song stores the colour itself ("#a8d8b9"), never a palette index, so changing the palette
-// never recolours an existing Song. ui/Colours.h turns a Track's colour into a juce::Colour.
+// Track colours: every Track has a pastel colour, chosen when the Track is created. The Song stores
+// the colour itself ("#a8d8b9"), never a palette index, so changing the palette never recolours an
+// existing Song. ui/Colours.h turns a Track's colour into a juce::Colour.
 namespace overdub::song
 {
 // Pastels that read on the dark background, ordered so that neighbours differ in hue: a migrated

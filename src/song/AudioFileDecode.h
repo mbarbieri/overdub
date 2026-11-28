@@ -9,10 +9,10 @@
 #include <string>
 
 // Decoding an imported audio file to float at the Song's rate, and the derived 32-bit float WAV
-// that playback reads (ADR 0004, issue #14 amendment). Decoding uses Core Audio's ExtAudioFile with
-// the sample rate converter at maximum quality; ExtAudioFile trims AAC/MP3 encoder priming. Any file
-// it opens is accepted. Mono and stereo are kept as they are; more channels are refused.
-// Whole files are decoded into memory, like the engine's playback sources.
+// that playback reads (ADR 0004 amendment). Decoding uses Core Audio's ExtAudioFile with the sample
+// rate converter at maximum quality; ExtAudioFile trims AAC/MP3 encoder priming. Mono and stereo
+// are kept as they are; more channels are refused. Whole files are decoded into memory, like the
+// engine's playback sources.
 namespace overdub::song
 {
 struct DecodedAudio

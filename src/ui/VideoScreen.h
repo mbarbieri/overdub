@@ -6,10 +6,9 @@
 
 #include <memory>
 
-// A screen that shows Video Take playback (issue #36, ADR 0001): decoded frames go to an
-// AVSampleBufferDisplayLayer hosted in an NSView (VideoScreen.mm), displayed at once; with no
-// Video Take at the playhead it is black with "No Video Take at the playhead". The frame shown is
-// chosen elsewhere (video::VideoPlayback); the screen only displays it. Off-screen (tests,
+// A screen that shows Video Take playback (ADR 0001): decoded frames go to an
+// AVSampleBufferDisplayLayer hosted in an NSView (VideoScreen.mm), displayed at once. The frame
+// shown is chosen elsewhere (video::VideoPlayback); the screen only displays it. Off-screen (tests,
 // snapshots) the layer area renders blank.
 namespace overdub::ui
 {

@@ -8,13 +8,13 @@
 #include <optional>
 #include <string>
 
-// What an Export writes (issues #37, #38): the format choice, its file extension and the request
-// the Export sheet hands to the open Song. Pure; no I/O.
+// What an Export writes: the format choice, its file extension and the request the Export sheet
+// hands to the open Song. Pure; no I/O.
 namespace overdub::exporting
 {
-using song::ExportFormat; // a Song setting (issue #201)
+using song::ExportFormat; // a Song setting
 
-// A Loop's range, which an export writes instead of the whole Song (issue #235).
+// A Loop's range, which an export writes instead of the whole Song.
 struct ExportLoop
 {
     song::Id loopId;

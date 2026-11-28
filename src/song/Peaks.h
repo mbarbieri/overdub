@@ -11,10 +11,9 @@
 #include <string_view>
 #include <vector>
 
-// The peaks cache (ADR 0004, issue #14 amendment): peaks/<media-id>.peaks holds the min/max of
-// every 256 samples of every channel of a Take or Backing Track. It is a cache, never part of
-// history: written at import (and by Recording when a Pass ends), rebuilt from the media file,
-// logged as song.peaks_rebuilt, whenever it is missing or corrupt.
+// The peaks cache (ADR 0004 amendment): peaks/<media-id>.peaks holds the min/max of every 256
+// samples of every channel of a Take or Backing Track. It is a cache, never part of history:
+// rebuilt from the media file whenever it is missing or corrupt.
 //
 // File format, little-endian:
 //   "OVPK"  4 bytes magic
@@ -83,8 +82,8 @@ core::Expected<void> writePeaksFile (const juce::File& peaksFile, const juce::Au
 // The same writer for peaks computed already (PeaksBuilder). Errors: as above.
 core::Expected<void> writePeaksFile (const juce::File& peaksFile, const Peaks& peaks, const BeforeRenameHook& beforeRename);
 
-// Reads peaks/<mediaId>.peaks. When it is missing or corrupt, rebuilds it from `mediaFile` (a WAV),
-// logs song.peaks_rebuilt (info: media_id, reason missing|corrupt, path) and returns the new peaks.
+// Reads peaks/<mediaId>.peaks. When it is missing or corrupt, rebuilds it from `mediaFile` (a WAV)
+// and returns the new peaks.
 // Errors: song.read_failed (the media file is missing or unreadable), song.write_failed.
 core::Expected<Peaks> loadOrRebuildPeaks (const juce::File& packageRoot, const Id& mediaId, const juce::File& mediaFile, const BeforeRenameHook& beforeRename);
 } // namespace overdub::song

@@ -14,35 +14,25 @@
 #include <set>
 #include <vector>
 
-// One export of the open Song (issues #37, #38) and its custody of the Song's plugins (issues #64,
-// #65, #78, #103). The plugins are shared between the live plan and the export: the export may run
-// them only once the audio thread no longer renders a plan that holds them.
+// One export of the open Song and its custody of the Song's plugins. The plugins are shared
+// between the live plan and the export: the export may run them only once the audio thread no
+// longer renders a plan that holds them.
 //
 // The owner (OpenSong) first hands the engine an empty Song, then creates the ExportRun and calls
 // advance() regularly with whether the audio thread has taken that empty plan:
 // - Waiting for the audio: once it has let go, the run builds its render from the Song as it is
-//   then and renders it on a worker thread (exporting::ExportJob). A slot the Song plays (not
-//   bypassed) that is crashed and would still reload discards the export instead: the render would
-//   pass it through dry (ui.export_plugin_crashed, path). One that crashed for good is left out, as
-//   playback leaves it out. After audioTimeout without the audio letting go, the export is given up
-//   (ui.export_audio_unresponsive: path, waited_ms): the device may still call back at any moment,
-//   so the plugins are never taken over.
-// - Rendering: advance() ends the run once the file is written, with the job's result.
-// - crashed() hears the InsertHost's crashes: one in a slot the export renders (while waiting:
-//   any slot the Song plays, whatever its load status) discards the export, deleting a file it
-//   already wrote. A crash in a slot it does not render leaves it running.
+//   then and renders it on a worker thread (exporting::ExportJob). A slot the Song plays that is
+//   crashed and would still reload discards the export instead: the render would pass it through
+//   dry. After audioTimeout without the audio letting go, the export is given up: the device may
+//   still call back at any moment, so the plugins are never taken over.
+// - crashed() hears the InsertHost's crashes: one in a slot the export renders (while waiting: any
+//   slot the Song plays, whatever its load status) discards the export, deleting a file it already
+//   wrote.
 // - followSong() keeps the InsertHost in step with Song edits during the run: a slot an edit
-//   removes stays hosted (the export may render it, and only a hosted plugin's crash is heard); a
-//   slot an edit adds loads at once and is not rendered.
-//
-// - cancel() (the user's, issue #202) stops the render and waits for it: its partial file is
-//   deleted and a file that was at the destination stays (exporting::exportMix renames only a
-//   complete file over it). A file written before the stop was heard is kept: the run ends with it.
+//   removes stays hosted (the export may render it, and only a hosted plugin's crash is heard).
 //
 // Every end is returned as an ExportEnd, once; the owner then destroys the run and gives the
 // engine the Song again. stop() ends it without an ExportEnd (the owner is detaching the audio).
-// Logs ui.export_stopped (info: reason, phase) for every end but a written file, a failed job and
-// a cancel, which logs ui.export_cancelled (info: path, phase).
 //
 // Message thread only. The SongPackage and InsertHost must outlive the run.
 namespace overdub::ui
@@ -109,7 +99,7 @@ private:
     std::optional<ExportEnd> startRenderOnceAudioLetGo (bool audioLetGo);
     std::optional<ExportEnd> giveUpIfAudioUnresponsive (Clock::time_point now);
     // Whether the export's plan renders this slot (while it waits for the audio: whether the Song
-    // plays it, not bypassed, whatever its load status, issue #78).
+    // plays it, not bypassed, whatever its load status).
     bool renders (const song::Id& slotId) const;
     const char* phaseName() const;
 

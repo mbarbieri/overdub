@@ -16,38 +16,24 @@
 #include <thread>
 #include <vector>
 
-// Recording one Pass (issue #26, ADR 0002, ADR 0004): one dry Take per Armed Track, written by an
-// `io` thread from the engine's capture FIFOs (engine/RecordSession.h) into the package as
+// Recording one Pass (ADR 0002, ADR 0004): one dry Take per Armed Track, written by an `io` thread
+// from the engine's capture FIFOs (engine/RecordSession.h) into the package as
 // audio/<take id>.wav.tmp (32-bit float WAV at the Song's rate), renamed into place on stop.
 //
 // Placement (ADR 0002 with the ADR 0003 render-ahead amendment): the first captured input sample
 // was captured while the Track nodes rendered Song sample start + L (L = plan PDC latency). A Take
 // therefore belongs at
 //     origin = (start + L) - (input latency + output latency + L + calibration offset)
-// so a sound lands on the Song sample at which it was heard. The Take keeps every dry sample it
-// captured. Its Clip (song::clipAsRecorded, song/TakeEdits.h) starts at the Pass start (the record point) or at the origin, whichever is
-// later: input captured before the record point is in the file but not heard.
-//
-// On stop, the Pass, its Takes and one new top-layer Clip per Take are added as one undo step
-// "Record Pass <N>", and each Take's peaks are written. Take files are never deleted once
+// so a sound lands on the Song sample at which it was heard. Take files are never deleted once
 // renamed, even when the Song change fails.
 //
-// Video Take (issue #35, ADR 0003): with a camera, start() also begins a movie in
-// video/<video take id>.mov.tmp. On stop the movie is ended and renamed into place, and the Video
-// Take joins the Pass's undo step, placed by capture/VideoPlacement.h from the Pass's anchors, the
-// device's output latency and the camera calibration. Recording continues whenever it can (ADR
-// 0006): a movie that cannot begin or finish leaves the Pass audio-only, and that problem, like
-// dropped frames, comes back as a Notice in RecordedPass::notices. The movie runs from start() to
-// finish(), so during pre-roll it holds frames from before the record point; they are placed
-// before the Pass start like any other frame.
+// Video Take (ADR 0003): with a camera, start() also begins a movie in
+// video/<video take id>.mov.tmp, placed on stop by capture/VideoPlacement.h. Recording continues
+// whenever it can (ADR 0006): a movie that cannot begin or finish leaves the Pass audio-only.
 //
-// Finishing without waiting (issues #70, #90, #104): AVFoundation may take seconds to complete the
-// movie. The owner calls poll() regularly: once the audio thread has ended the Pass (phase() is
-// saving), poll() closes the Take files and ends the movie (Camera::endMovie completes it off the
-// calling thread), and once the movie is complete it adds the Pass and returns it, once, as a
-// FinishedPass with its stop reason. The Pass and its Video Take are one undo step. release() asks
-// the audio thread to end the Pass and waits for it only, so the engine may go; poll() still
-// finishes the Pass afterwards. finish() waits for the movie (closing the Song, tests).
+// AVFoundation may take seconds to complete the movie, so nothing waits for it on the owner's
+// thread: poll() finishes the Pass once the movie is complete. release() waits for the audio thread
+// only, so the engine may go before the Pass is finished. finish() waits for the movie.
 //
 // Threads: start(), poll(), release(), finish() and the destructor run on one non-audio thread (the
 // message thread in the app); the package is single-threaded and only touched there. The
@@ -71,15 +57,15 @@ struct PassRecorderOptions
     double fifoSeconds = 4.0;
     // How often the io thread drains the FIFOs. Tests set it long to provoke an overrun.
     std::chrono::milliseconds ioInterval { 10 };
-    // Pre-roll (issue #32): the Pass, and so its Takes, start at this Song sample rather than at the
-    // first playing block; nothing before it is captured (RecordSession::startAt).
+    // Pre-roll: the Pass, and so its Takes, start at this Song sample rather than at the first playing
+    // block; nothing before it is captured (RecordSession::startAt).
     std::optional<SampleCount> recordPoint;
     // The camera to record a Video Take from (open, not owned; it must outlive the recorder), and
     // this machine's calibration for it and the output device, in samples (CameraCalibration.h).
     Camera* camera = nullptr;
     SampleCount cameraCalibrationSamples = 0;
     // The output device the Pass plays through, as JUCE lists it: the Video Take keeps it as the
-    // other half of its camera calibration key (song::VideoTake::outputDevice, issue #68).
+    // other half of its camera calibration key (song::VideoTake::outputDevice).
     std::string outputDevice;
 };
 
@@ -99,7 +85,7 @@ struct RecordedPass
     std::vector<song::Id> takeIds; // in Armed Track order
     SampleCount startSample = 0;   // the record point
     SampleCount lengthSamples = 0; // captured frames, gaps included
-    // One anchor per callback of the Pass (ADR 0003), for the Video Take's clock fit (slice 14).
+    // One anchor per callback of the Pass (ADR 0003), for the Video Take's clock fit.
     std::vector<engine::Anchor> anchors;
     std::uint64_t overrunFrames = 0;
     // The Video Take added with the Pass, when the camera recorded one.
@@ -119,9 +105,9 @@ struct FinishedPass
 class PassRecorder
 {
 public:
-    // Prepares one Take per Armed Track with 1 or 2 input channels (any other Armed Track is
-    // logged as capture.armed_track_skipped, warn, with `reason`, and skipped), opens their temp files, starts the io
-    // thread and hands the capture to the engine, which starts it on its next playing block.
+    // Prepares one Take per Armed Track with 1 or 2 input channels (any other Armed Track is skipped),
+    // opens their temp files, starts the io thread and hands the capture to the engine, which starts it
+    // on its next playing block.
     // Errors: capture.nothing_armed, song.write_failed (a Take file could not be opened).
     static core::Expected<std::unique_ptr<PassRecorder>> start (song::SongPackage& package,
                                                                 engine::Engine& engine,
@@ -150,17 +136,14 @@ public:
     std::optional<FinishedPass> poll (song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
 
     // requestStop(), then waits up to `timeout` for the audio thread and prepares the Pass without
-    // waiting for the movie (issue #90): the engine may go once this returns. Returns the
-    // FinishedPass when it is already complete (poll() returns it otherwise), or capture.stop_timeout
-    // with no stop reason (the device delivered no callback: the Pass is not finished, and the owner
-    // destroys the recorder).
+    // waiting for the movie: the engine may go once this returns. Returns the FinishedPass when it is
+    // already complete (poll() returns it otherwise), or capture.stop_timeout with no stop reason (the
+    // device delivered no callback: the Pass is not finished, and the owner destroys the recorder).
     std::optional<FinishedPass> release (std::chrono::milliseconds timeout = std::chrono::milliseconds (2000));
 
     // Requires the audio thread to have ended the Pass. Prepares it if not done yet, waits for the
     // movie to complete, writes the rest of every Take, renames the files into audio/, writes peaks,
-    // and adds the Pass as one undo step. Logs capture.pass_stopped (Pass id, Tracks, start sample,
-    // length, overrun and dropped counts, stop reason) whatever the outcome. A failed peaks write
-    // is only logged (capture.peaks_write_failed, warn): it is a cache.
+    // and adds the Pass as one undo step. A failed peaks write is only logged: it is a cache.
     // Errors: capture.not_stopped, capture.already_finished, capture.pass_empty (nothing was
     // captured; temp files deleted), capture.take_write_failed (track_id, take_id, path),
     // song.write_failed (rename), the package edit's Errors (the Take files are kept).

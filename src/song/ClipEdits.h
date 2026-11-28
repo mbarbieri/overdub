@@ -5,9 +5,9 @@
 
 #include <vector>
 
-// The Edit timeline's Clip operations (issues #28, #29) as pure functions over the Song: move, trim
-// start, trim end, split, delete, and setting fades and gain. Each returns the changed Song; the caller makes it one undo
-// step with its label (SongPackage::edit). Integer samples throughout (ADR 0004).
+// The Edit timeline's Clip operations as pure functions over the Song. Each returns the changed
+// Song; the caller makes it one undo step with its label (SongPackage::edit). Integer samples
+// throughout (ADR 0004).
 //
 // Invariants every operation keeps:
 // - A Clip keeps its place in its Track's layer order (the last Clip is on top); a split puts both
@@ -26,7 +26,7 @@ inline constexpr const char* fadeInLabel = "Fade In";
 inline constexpr const char* fadeOutLabel = "Fade Out";
 inline constexpr const char* clipGainLabel = "Clip Gain";
 
-// The range of a Clip's gain (issue #29).
+// The range of a Clip's gain.
 inline constexpr double minClipGainDb = -24.0;
 inline constexpr double maxClipGainDb = 12.0;
 

@@ -4,9 +4,9 @@
 
 #include <memory>
 
-// Record mode's camera stage (issue #35): the camera's live feed while the camera is Armed, a
-// line of text otherwise. The feed is the camera's AVCaptureVideoPreviewLayer hosted in an
-// NSView (CameraStage.mm); the stage never touches frames itself.
+// Record mode's camera stage: the camera's live feed while the camera is Armed, a line of text
+// otherwise. The feed is the camera's AVCaptureVideoPreviewLayer hosted in an NSView
+// (CameraStage.mm); the stage never touches frames itself.
 namespace overdub::ui
 {
 class CameraStage final : public juce::Component

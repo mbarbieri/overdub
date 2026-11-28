@@ -205,7 +205,7 @@ std::optional<core::Error> ListeningRenders::advancePracticeSpeed (const song::S
         practiceRoot.createDirectory();
         practiceRun = song::PracticeSpeedRun::start (song.sampleRate, target, window, std::move (jobs), now);
     };
-    // While a Loop loops, its range renders first (issue #231); the whole Song's after.
+    // While a Loop loops, its range renders first; the whole Song's after.
     if (window.has_value())
         if (auto missingInLoop = missingOf (window); ! missingInLoop.empty())
         {

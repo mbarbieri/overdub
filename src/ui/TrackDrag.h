@@ -9,11 +9,9 @@
 #include <optional>
 #include <vector>
 
-// Reordering Tracks by dragging their grip (issue #138), on the Edit page's Track headers and the
-// Record page's rows. The grip is the only way to start a Track drag. While it drags, the dragged
-// header or row follows the pointer at partial opacity and an accent line marks the drop slot
-// (ui/Layout.h trackDropIndex); Esc cancels. The page reports a drop that changes the order as a
-// Track id and target index for song::moveTrack. Transient UI state, never in the Song.
+// Reordering Tracks by dragging their grip, on the Edit page's Track headers and the Record page's
+// rows. The page reports a drop that changes the order as a Track id and target index for
+// song::moveTrack (ui/Layout.h trackDropIndex). Transient UI state, never in the Song.
 namespace overdub::ui
 {
 // The ⋮⋮ grip. Pressing, dragging and releasing it report the pointer in the grip's coordinates.

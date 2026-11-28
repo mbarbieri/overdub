@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
-// The one seam through which Overdub reaches the overdub-separate helper (issue #114, ADR 0007):
-// start it with the model, the input file and an output folder; read its progress lines; learn
-// how it ended. The protocol it speaks is src/separation/SeparateCommand.h. Tests substitute a fake
+// The one seam through which Overdub reaches the overdub-separate helper (ADR 0007): start it with
+// the model, the input file and an output folder; read its progress lines; learn how it ended. The
+// protocol it speaks is src/separation/SeparateCommand.h. Tests substitute a fake
 // StartSeparationHelper; the app uses separationHelperProcess.
 namespace overdub::song
 {

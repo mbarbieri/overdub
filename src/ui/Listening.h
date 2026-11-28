@@ -13,26 +13,15 @@
 #include <optional>
 #include <vector>
 
-// Listening (issue #249, ADR 0009, ADR 0010): what playback hears of the open Song, besides the
-// Song itself. It holds whether the window is transcribing and the Practice Speed (neither is in
-// the Song), the rule that ties the Practice Speed to the heard Loop (issue #230), and the
-// ListeningRenders (ui/ListeningRenders.h) that follow them. heard() answers everything the engine
-// is given for the Song in one Heard; the owner compares the Heard before and after a change to
-// decide how the engine follows it.
-//
-// - While transcribing, the heard Song has the Transcribe Mix's mute and solo
-//   (song::withTranscribeMix), the heard Loop is the active Loop while looping, and the Focus
-//   Track's band filter (when on) and octave shift (when not 0) are heard. Otherwise none of these.
-// - The Practice Speed is 100% at first. Setting it retries its failed renders. While a Loop is
-//   heard, setPracticeSpeed hands back the Song with that speed stored as the Loop's, for the owner
-//   to store outside history.
-// - hearLoopPracticeSpeed() plays at the heard Loop's own speed. Leaving Transcribe mode returns
-//   to 100% (ADR 0010); entering it plays at the looping Loop's speed. Each only when the owner
-//   says the Practice Speed may change now.
+// Listening (ADR 0009, ADR 0010): what playback hears of the open Song, besides the Song itself. It
+// holds whether the window is transcribing and the Practice Speed (neither is in the Song), the
+// rule that ties the Practice Speed to the heard Loop, and the ListeningRenders
+// (ui/ListeningRenders.h) that follow them. heard() answers everything the engine is given for the
+// Song in one Heard; the owner compares the Heard before and after a change to decide how the
+// engine follows it.
 //
 // No setter follows the renders: the owner calls follow() once, after its whole change, so a run
-// is started only for what is wanted in the end. Logs ui.practice_speed_set (info: from_percent,
-// to_percent) and ui.transcribe_mix_heard (debug: heard). Message thread only.
+// is started only for what is wanted in the end. Message thread only.
 namespace overdub::ui
 {
 // Everything the engine is given for the open Song.
@@ -40,9 +29,9 @@ struct Heard
 {
     // The Song as the engine reads it: at the heard Transpose, with the Transcribe Mix's mute and
     // solo while transcribing, without the Song's settings (song::SongSettings, which the engine
-    // never reads, issue #256) and without each Track's Transcribe settings (the Transcribe Mix,
-    // octave shift and band filter). The Focus Track, the active Loop and looping reach the engine
-    // only through the fields below.
+    // never reads) and without each Track's Transcribe settings (the Transcribe Mix, octave shift and
+    // band filter). The Focus Track, the active Loop and looping reach the engine only through the
+    // fields below.
     song::Song song;
     std::optional<engine::LoopRange> loop;
     std::optional<engine::HeardBandFilter> bandFilter;
@@ -71,7 +60,10 @@ public:
     std::vector<core::Error> advance (const song::Song& song, Clock::time_point now);
     void follow (const song::Song& song);
 
-    // Whether the window shows Transcribe mode (see the header comment).
+    // Whether the window shows Transcribe mode. While transcribing, the heard Song has the
+    // Transcribe Mix, the heard Loop is the active Loop while looping, and the Focus Track's band
+    // filter and octave shift are heard. Leaving Transcribe mode returns to 100% (ADR 0010);
+    // entering it plays at the looping Loop's speed, each only when practiceSpeedMayChange.
     void setTranscribing (const song::Song& song, bool on, bool practiceSpeedMayChange);
     bool isTranscribing() const { return transcribing; }
 

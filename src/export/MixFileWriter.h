@@ -7,10 +7,10 @@
 
 #include <memory>
 
-// Writes the rendered mix to a file through Core Audio's ExtAudioFile (issue #37): WAV as 24-bit
-// integer PCM, M4A as AAC at 256 kbit/s, both at the Song's rate. The caller hands it float
-// blocks, one pointer per channel; ExtAudioFile converts (and, for AAC, records the encoder
-// priming so decoders trim it).
+// Writes the rendered mix to a file through Core Audio's ExtAudioFile: WAV as 24-bit integer PCM,
+// M4A as AAC at 256 kbit/s, both at the Song's rate. The caller hands it float blocks, one pointer
+// per channel; ExtAudioFile converts (and, for AAC, records the encoder priming so decoders trim
+// it).
 //
 // Errors: export.write_failed (path, step: create | client_format | bit_rate | write | close,
 // os_status), export.format_unavailable (format) for a format that is not

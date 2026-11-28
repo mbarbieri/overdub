@@ -5,9 +5,9 @@
 
 #include <string>
 
-// The Mixer's Song operations (issue #31) as pure functions: a Track's volume, pan, mute and solo,
-// and the Master volume. Each returns the changed Song; the caller makes it one undo step with its
-// label (SongPackage::edit). What they sound like is engine/MixLaw.h.
+// The Mixer's Song operations as pure functions: a Track's volume, pan, mute and solo, and the
+// Master volume. Each returns the changed Song; the caller makes it one undo step with its label
+// (SongPackage::edit). What they sound like is engine/MixLaw.h.
 // Errors: song.track_not_found (track_id).
 namespace overdub::song
 {
@@ -34,10 +34,9 @@ std::string panLabel (const Song& song, const Id& trackId);
 std::string muteLabel (const Song& song, const Id& trackId, bool mute);
 std::string soloLabel (const Song& song, const Id& trackId, bool solo);
 
-// True when the two Songs are equal except for Track volumes, pans, mutes and solos, the Master
-// volume, the Transcribe Mix and Focus Track (song/TranscribeMix.h), the Markers (which play
-// nothing, issue #227), and the Loops, active Loop and looping (Engine::setLoop, issue #228): the
-// engine can then apply the mix without rebuilding its plan
+// True when the two Songs differ in nothing the render plan holds: only in the mix, the Transcribe
+// Mix and Focus Track (song/TranscribeMix.h), the Markers (which play nothing), or the Loops and
+// looping (Engine::setLoop). The engine can then apply the mix without rebuilding its plan
 // (Engine::setMix).
 bool differsOnlyInMix (const Song& a, const Song& b);
 } // namespace overdub::song

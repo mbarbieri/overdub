@@ -80,8 +80,8 @@ public:
 
 private:
     // `overdub --selftest <name>` (ADR 0005): runs the selftest without a window, prints its JSON
-    // report as one line on stdout, logs app.selftest_finished and quits with 0 (pass) or 1
-    // (fail). An unknown name prints an error report and quits with 2.
+    // report as one line on stdout and quits with 0 (pass) or 1 (fail). An unknown name prints an
+    // error report and quits with 2.
     // `--selftest clap <package>` reads a recorded Song (no device opens); `argument` is its path.
     void runSelftest (const juce::String& name, const juce::String& argument)
     {

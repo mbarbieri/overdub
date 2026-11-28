@@ -12,8 +12,8 @@
 #include <optional>
 #include <vector>
 
-// The audio side of one Pass (issue #26): what the engine's process() captures while recording,
-// handed to a reader thread through lock-free single-producer single-consumer FIFOs.
+// The audio side of one Pass: what the engine's process() captures while recording, handed to a
+// reader thread through lock-free single-producer single-consumer FIFOs.
 //
 // Threads: the owner builds the session off the audio thread and gives it to
 // Engine::startRecording. The audio thread then calls begin(), capture() for every block of the
@@ -64,11 +64,10 @@ public:
 
     const std::vector<RecordInput>& inputs() const { return recordInputs; }
 
-    // Pre-roll (issue #32): the Pass starts at this Song sample instead of at the first playing
-    // block. Set it before Engine::startRecording (publication makes it visible to the audio
-    // thread; setting it later is a data race), off the audio thread. The Pass then begins at the
-    // block that plays this sample and captures from it (from the block start if the transport is
-    // already past it).
+    // Pre-roll: the Pass starts at this Song sample instead of at the first playing block. Set it
+    // before Engine::startRecording (publication makes it visible to the audio thread; setting it
+    // later is a data race), off the audio thread. A transport already past it begins the Pass at
+    // the block start.
     void startAt (SampleCount songSample) { requestedRecordPoint = songSample; }
     std::optional<SampleCount> recordPoint() const { return requestedRecordPoint; }
 

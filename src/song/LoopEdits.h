@@ -6,11 +6,11 @@
 #include <optional>
 #include <string>
 
-// Loops (ADR 0010, issue #228): named ranges of the Song, as pure functions. Adding, resizing,
-// renaming and deleting a Loop are each one undo step with its label (SongPackage::edit).
-// Song::loops stays in time order: every function here leaves it sorted by start, Loops with one
-// start in the order they were made or moved there. The active Loop, looping and each Loop's
-// Practice Speed are outside history (setActiveLoop, setLooping, setLoopPracticeSpeed).
+// Loops (ADR 0010): named ranges of the Song, as pure functions. Adding, resizing, renaming and
+// deleting a Loop are each one undo step with its label (SongPackage::edit). Song::loops stays in
+// time order: every function here leaves it sorted by start, Loops with one start in the order they
+// were made or moved there. The active Loop, looping and each Loop's Practice Speed are outside
+// history (setActiveLoop, setLooping, setLoopPracticeSpeed).
 namespace overdub::song
 {
 inline constexpr auto addLoopLabel = "Add Loop";
@@ -55,8 +55,8 @@ core::Expected<Song> renameLoop (Song song, const Id& loopId, const std::string&
 // Errors: song.loop_not_found (loop_id).
 core::Expected<Song> deleteLoop (Song song, const Id& loopId);
 
-// Outside history. The Song whose Export writes this Loop's range (issue #235); none: the whole
-// Song. Errors: song.loop_not_found (loop_id).
+// Outside history. The Song whose Export writes this Loop's range; none: the whole Song.
+// Errors: song.loop_not_found (loop_id).
 core::Expected<Song> setExportLoop (Song song, const std::optional<Id>& loopId);
 
 // Outside history. The Song with this Loop active (none: no active Loop, looping off) and looping

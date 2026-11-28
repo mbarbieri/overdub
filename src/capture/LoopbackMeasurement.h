@@ -9,9 +9,7 @@
 
 // The loopback latency measurement (ADR 0002, ADR 0005): play noise bursts, record them back
 // through a cable or speakers and microphone, and cross-correlate each burst to find where the
-// recorded Take put it on the timeline. `overdub --selftest loopback` reports it as JSON; the
-// calibration flow (slice 18) stores offsetSamples as the device's calibration offset.
-// Pure functions: no I/O, no logging.
+// recorded Take put it on the timeline. Pure functions: no I/O, no logging.
 namespace overdub::capture
 {
 using song::SampleCount;

@@ -13,24 +13,13 @@
 #include <string>
 #include <variant>
 
-// The settings window's calibration section (issue #39, ADR 0002, ADR 0003), under the device
-// picker. Both calibrations are per machine, never in a Song.
+// The settings window's calibration section (ADR 0002, ADR 0003), under the device picker. Both
+// calibrations are per machine, never in a Song.
 //
-// Latency: shows the loopback calibration stored for the open input device, output device and
-// sample rate (or that there is none), how to patch the loopback, and Measure. A usable measurement
-// (bursts found, jitter within ADR 0005's limit) offers "Use This Calibration", which stores the
-// offset in use plus the measured one (a zero result is offered only to a device never calibrated).
-//
-// Camera: shows the camera calibration stored for the Song's camera and the output device, how to
-// record a clap Pass, and Measure Last Clap Pass. A measurement of the open Song's newest Video
-// Take with a clap seen offers the calibration it was placed with plus the mean clap offset, for
-// that Video Take's camera and the output device its Pass played through (issue #68). A Video Take
-// that does not know its output device (format 1) offers nothing and says why.
-//
-// A view (issue #170): the ui::Workspace owns the CalibrationState, so measuring works with the
-// Settings window closed, and the panel shows it. Its buttons run the App Intents
-// (measure_latency, save_latency_calibration, measure_clap_pass, save_camera_calibration) through
-// onIntent. The texts are ui/CalibrationText.h.
+// A view: the ui::Workspace owns the CalibrationState, so measuring works with the Settings window
+// closed, and the panel shows it. A latency measurement is usable when its jitter is within ADR
+// 0005's limit. Its buttons run the App Intents through onIntent. The texts are
+// ui/CalibrationText.h.
 namespace overdub::ui
 {
 // The calibrations stored for what is open. Without an open device (deviceOpen false) no loopback
@@ -66,7 +55,7 @@ struct ClapMeasured
 };
 
 // What a clap measurement's save stored, for the output device its Pass played through, which may
-// not be the one open now (issue #88).
+// not be the one open now.
 struct CameraSaved
 {
     intent::SaveCameraCalibration stored;

@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-// What a Record mode Track row offers (issue #27), as pure functions the row Components call: its
-// input picker's choices, the number of the Pass it records into and its menu. Arming and picking an input are Song settings outside
-// history (ui/SongSettings.h).
+// What a Record mode Track row offers, as pure functions the row Components call: its input
+// picker's choices, the number of the Pass it records into and its menu. Arming and picking an
+// input are Song settings outside history (ui/SongSettings.h).
 namespace overdub::ui
 {
 // One entry of a Track row's input picker: the device input channels it records (0-based) and
@@ -30,7 +30,7 @@ std::vector<InputChoice> inputChoices (const std::vector<std::string>& inputChan
 // this device does not have, or a pair that is not offered).
 std::optional<std::size_t> choiceIndexFor (const std::vector<InputChoice>& choices, const std::vector<int>& channels);
 
-// One item of a Track row's menu (right-click, issue #114).
+// One item of a Track row's menu.
 enum class TrackMenuAction
 {
     separate
@@ -53,12 +53,8 @@ struct TrackMenuState
     std::optional<std::string> separationRefusal;
 };
 
-// A Track's menu: "Separate..." (issue #115), enabled when the Track's Clips all play one Backing
-// Track (song::separableBackingTrack) and start_separation may run. Disabled, its tooltip says why:
-// "Stop recording first", "Wait for the export to finish", "Wait for what runs to finish" (any
-// other refusal), "This Track has no Clips", "This Track
-// has recorded Takes", "This Track has more than one Backing Track", "This Track's Backing Track is
-// missing".
+// A Track's menu: "Separate...", enabled when the Track's Clips all play one Backing Track
+// (song::separableBackingTrack) and start_separation may run. Disabled, its tooltip says why.
 std::vector<TrackMenuItem> trackMenuFor (const song::Song& song, const song::Id& trackId, TrackMenuState state);
 
 // The number the next Pass gets: one more than the Song's Passes ("Record Pass <n>").

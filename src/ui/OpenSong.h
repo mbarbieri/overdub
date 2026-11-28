@@ -30,103 +30,34 @@
 #include <variant>
 #include <vector>
 
-// One open Song bound to the live engine (issue #27): what the main window's gestures do. It owns
-// the package, keeps the engine playing the current Song (reloaded after every change; a change
-// only to the mix is applied with Engine::setMix instead, so it plays on without a plan rebuild,
-// issue #31), and runs at most one activity at a time: a Pass (capture/PassRecorder.h), a
-// Separation, a sample rate conversion or an export (ui/Activity.h).
+// One open Song bound to the live engine. It owns the package and the Song's plugins
+// (plugin::InsertHost), keeps the engine playing what is heard (heard(): reloaded after every
+// change, or only Engine::setMix when just the mix changed), and runs at most one activity at a time
+// (ui/Activity.h).
 //
-// Refusals (issues #145, #195, #255): it refuses nothing. What may run now is ui/Availability.h's
-// answer, which MainComponent::run asks before any handler calls in here, so its callers call only
-// what the running activity allows. Starting an activity while another runs breaks that invariant:
-// it does nothing (ui.activity_already_running, an OVERDUB_CHECK).
-//
-// Invariant: every Pass it starts is finished by it. stop() asks the audio thread to
-// end the Pass; poll() (from the window's timer) ends its movie once the audio thread has ended
-// it, and finishes it once the camera has completed the movie, without waiting for it (issue #70:
-// AVFoundation may take seconds). Until then isRecording() stays true (isSavingPass() tells a stopped Pass from a capturing one) and the Song stays as the
-// Pass started. Detaching the audio waits for the audio thread only (issue #90): a Pass whose movie
-// is still completing stays pending and poll() finishes it, with no engine. Destroying the
-// OpenSong waits for the movie and finishes the Pass.
-//
-// While a Pass runs (pre-roll included), only stop, play/stop and rewind are called: the Song and
-// the engine's plan stay as the Pass started.
-//
-// The camera (issue #35): the Song's camera arm and camera choice live outside history. While the
-// camera is Armed it is open (its live feed shows on the Record stage) and each Pass also records a
-// Video Take, placed with this machine's calibration for that camera and the output device
-// (capture/CameraCalibration.h). Closing the Song closes the camera.
-//
-// Video Take playback (issue #36): playbackClock() is what the engine says about the transport now
-// (ADR 0003's pull model); videoPlayback() reads the Song's movies and decodes the frame shown.
-//
-// Insert Chains (issue #33): it hosts the Song's plugins in a plugin::InsertHost, created through
-// the Instantiator it is given (out-of-process AUs in the app). The engine plays each plugin once
-// it has loaded; a plugin that loads or changes its latency rebuilds the plan at the next poll()
-// (after the Pass, while one runs). The package captures every plugin's state into its slot on
-// each history step and debounced write; a parameter change schedules that write. Undo keeps a
-// surviving slot's plugin as it is and loads a slot it brings back with the snapshot's state.
-//
-// Export (issue #37): startExport stops the transport and hands the engine an empty Song, so the
-// plan that runs the Song's plugins stops rendering; an ExportRun (ui/ExportRun.h) then owns the
-// export's custody of the plugins: poll() tells it whether the audio thread has taken the empty
-// plan (Engine::hasPendingPlan), and it renders the Song through its own plan of the same graph,
-// sharing the plugins, or gives the export up after ExportRun::audioTimeout (issue #64). While it
-// runs, edits change the Song but not the engine; the InsertHost follows them through the run (a removed slot stays hosted
-// until the export ends, issue #65). When it ends, poll() reloads the engine with the current Song and
-// returns its Error. Without audio the export starts at once. Detaching the audio stops a running
-// export (logged as ui.export_stopped).
-//
-// Plugin crash recovery (issue #40, ADR 0002 amendment): when a plugin's hosting process dies, the
-// InsertHost marks its slot crashed and its nodes pass audio through at once. poll() reports it
-// (ui.plugin_crashed, or ui.plugin_crashed_repeatedly once it will not reload: Notices), rebuilds the
-// plan without it (after the Pass, while one runs: recording goes on, Takes are dry anyway), and
-// reloads it from its slot's saved state once no Pass or export runs. The ExportRun hears each
-// crash first: one in a plugin the export renders discards it (ui.export_plugin_crashed, an Alert,
-// before the Notice).
-//
-// Device changes (issue #41, ADR 0004 amendment): the Song's rate is fixed, so a device at another
-// rate is not used (audioProblem() says ui.sample_rate_mismatch; play and record do nothing). A
-// device that stops during a Pass ends it where it stopped (Engine::deviceStopped): the Pass is
-// finished as usual, keeping what was captured, and reported as ui.audio_device_lost_during_pass
-// (an Alert). poll() also lists the cameras again when one is plugged in or out; the Armed camera
-// unplugged is closed and disarmed (ui.camera_disconnected, a Notice) at once, or after the Pass
-// when one runs: recording goes on and the Pass keeps the movie written until then.
-//
-// Separation (issue #114, ADR 0007): startSeparation stops the transport and starts a
-// song::SeparationRun on a Track's Backing Track with the tools set by setSeparationTools; poll()
-// advances it, and once it ends reloads the engine (the six new Tracks, the source Track muted) and
-// returns its Error. The Separation dialog is modal, and the Song stays as the Separation started.
-// cancelSeparation() (the dialog's Cancel) and closing the Song kill the helper; the Song is
-// unchanged.
-//
-// Sample rate conversion (issue #160, ADR 0004 amendment): startSampleRateConversion stops the
-// transport and starts a song::SampleRateConversionRun; poll() advances it and returns its Error.
-// While it runs the Song is locked as during a Separation. When the
-// Song's rate changes (the conversion, or an undo or redo across one), the audio is detached at once
-// (nothing plays the Song at the wrong speed) and takeSampleRateChanged() tells the owner to open
-// the device at the new rate (logged as ui.song_rate_changed: from_rate, to_rate).
-//
-// Transpose, Practice Speed and the octave shift (issues #209, #212, #231, #233; ADR 0009, ADR
-// 0010) play offline renders that a ui::Listening (ui/Listening.h) makes and switches to: poll()
-// advances it and hands back a failed render's Error once (a Notice), every change of the Song or
-// of what is wanted follows it at once, and the engine reloads whenever what is heard changes. The
-// engine plays heard().song at the heard Practice Speed. While
-// isTransposing(), Record and Export are unavailable (ui/Availability.h); after a failed render they
-// stay so until the Transpose changes, since a Pass or an export would not match what is heard.
-//
-// The Practice Speed is held by Listening, outside the Song and its history; a Song always opens at
-// 100% (a Loop heard in Transcribe mode then brings back its own, issue #230). While a Loop is heard
-// (heard().loop), its window renders first.
-//
-// The octave shift (issue #233): each Track keeps its own (song::TrackSettings::octaveShift, outside
-// history), and only the Focus Track's is heard, only while transcribing (heard().octaveShiftedTrack).
-// It is heard at once: a source with no render yet plays silence until its run ends (the spinner).
-//
-// The band filter (issue #234, ADR 0010): each Track keeps its own (song::TrackSettings::bandFilter, outside
-// history), and only the Focus Track's is heard, only while transcribing and while it is on
-// (heard().bandFilter). It runs live in the engine (Engine::setBandFilter, set with the Loop), so a
-// change is heard from the next block, with no render or rebuild.
+// Invariants:
+// - It refuses nothing. What may run now is ui/Availability.h's answer, which MainComponent::run
+//   asks before any handler calls in here. Starting an activity while another runs is a broken
+//   invariant (an OVERDUB_CHECK) and does nothing.
+// - Every Pass it starts is finished by it, without waiting for the camera on the message thread
+//   (AVFoundation may take seconds to complete a movie): poll() finishes the Pass once the movie is
+//   complete. Until then isRecording() stays true and the Song and the engine's plan stay as the
+//   Pass started. Detaching the audio waits for the audio thread only; destroying the OpenSong
+//   waits for the movie and finishes the Pass.
+// - During an export, the ExportRun (ui/ExportRun.h) has custody of the plugins: the engine plays an
+//   empty Song, so no plan the audio thread renders holds them while the export renders its own
+//   plan of the same graph (engine/SharedInsertNode.h). Edits change the Song but not the engine
+//   until the export ends.
+// - The Song's rate is fixed (ADR 0004 amendment): a device at another rate is not used, and when
+//   the Song's rate changes the audio is detached at once, so nothing plays the Song at the wrong
+//   speed.
+// - Plugin crash recovery (ADR 0002 amendment): a crashed plugin's nodes pass audio through at
+//   once; the plan is rebuilt without it after the Pass, and it reloads once no Pass or export runs.
+// - Video Take playback follows ADR 0003's pull model: playbackClock() is what the engine says
+//   about the transport now. A Separation (ADR 0007) runs the helper with the Song locked.
+// - The camera, Monitoring, the Practice Speed and Transcribe mode are outside the Song's history.
+//   Transpose, Practice Speed and the octave shift play offline renders that ui::Listening makes
+//   (ADR 0009, ADR 0010).
 //
 // Message thread only.
 namespace overdub::ui
@@ -141,7 +72,7 @@ struct AudioBinding
     // The output device's name: with the camera's id, the key of this machine's camera calibration.
     std::string outputDeviceName = {};
     // The device's sample rate in Hz; 0 when it reports none (taken to be the Song's). A device at
-    // another rate than the Song's is not used (issue #41, ADR 0004 amendment).
+    // another rate than the Song's is not used (ADR 0004 amendment).
     int sampleRate = 0;
     // The rates the device offers, in Hz: whether the mismatch can be fixed in Settings.
     std::vector<int> offeredSampleRates = {};
@@ -180,8 +111,8 @@ public:
     // engine an empty Song. Returns the finishing errors, not logged.
     std::vector<core::Error> detachAudio();
 
-    // A new loopback calibration for the bound device (issue #39): the next Pass is placed with it.
-    // The engine and its plan are untouched. A running Pass keeps the latency it started with.
+    // A new loopback calibration for the bound device: the next Pass is placed with it. The engine and
+    // its plan are untouched. A running Pass keeps the latency it started with.
     void setCalibrationOffset (song::SampleCount offsetSamples) { binding.latency.calibrationOffsetSamples = offsetSamples; }
 
     ActivityKind activityKind() const { return kindOf (activity); }
@@ -190,7 +121,7 @@ public:
     // True from record() until poll() (or detachAudio(), when the movie is complete) has finished the Pass (its movie completed).
     bool isRecording() const { return std::holds_alternative<PassActivity> (activity); }
     // True while isRecording() but the audio thread has ended the Pass: nothing is captured any more,
-    // the Pass is only being saved (its movie completing, issue #91).
+    // the Pass is only being saved (its movie completing).
     bool isSavingPass() const;
     // The number of the Pass being recorded (from 1); 0 when not recording.
     int recordingPassNumber() const;
@@ -202,15 +133,12 @@ public:
     // The Song's Video Take playback (movie timings, the frame decoder).
     video::VideoPlayback& videoPlayback() { return playback; }
 
-    // Starts a Pass from the playhead (and the transport, if stopped). Does nothing while a Pass
-    // runs. With the transport stopped and the Song's pre-roll on (issue #32), playback starts that
-    // many seconds before the playhead (at 0 at the earliest) and the Pass waits for the playhead,
-    // its record point: only from there on is input captured.
+    // Starts a Pass from the playhead (and the transport, if stopped). With pre-roll, the Pass waits
+    // for its record point, the playhead: only from there on is input captured.
     // Errors: audioProblem()'s, or PassRecorder::start's (capture.nothing_armed, ...).
     core::Expected<void> record();
-    // Record Again (issue #216): a new Pass, as record() starts one, at the record point of the
-    // Song's most recent Pass, with the transport stopped there first so pre-roll applies. During a
-    // Pass, stops it and starts the new one at its record point once poll() has finished it.
+    // A new Pass at the record point of the Song's most recent Pass. During a Pass, stops it and
+    // starts the new one once poll() has finished it.
     // Errors: record()'s. The Song has a Pass, or one runs (ui/Availability.h refuses it otherwise).
     core::Expected<void> recordAgain();
     // The record point while a Pass waits for it during pre-roll; none otherwise.
@@ -219,8 +147,7 @@ public:
     std::optional<song::SampleCount> runningPassStart() const;
     // Stops the transport and asks the audio thread to end a running Pass.
     void stop();
-    // Plays, or stops (as stop()) when playing or recording. Does nothing without audio. While a
-    // Loop is heard (heard().loop), playing starts at its start unless the playhead is inside it.
+    // Plays, or stops (as stop()) when playing or recording. Does nothing without audio.
     void playOrStop();
     // To the start of the Song; ends a running Pass (as stop()).
     void rewind();
@@ -249,8 +176,7 @@ public:
     const song::Peaks& peaks (const song::ClipSource& source);
 
     // Adds this AU at the end of the Track's Insert Chain (the Master's for an empty trackId) as
-    // one undo step "Add AUDelay to Guitar"; it is heard once it has loaded. Returns the new
-    // slot's id.
+    // one undo step; it is heard once it has loaded. Returns the new slot's id.
     // Errors: song.track_not_found, SongPackage::edit's.
     core::Expected<song::Id> addInsert (const song::Id& trackId, const plugin::AvailableAudioUnit& plugin);
     // A plugin's state may have changed without a parameter report (its editor window closed):
@@ -261,16 +187,13 @@ public:
     std::optional<plugin::InsertStatus> insertStatus (const song::Id& slotId) const { return inserts.status (slotId); }
     plugin::InsertHost& insertHost() { return inserts; }
 
-    // Starts exporting the mix (with the request's Video Take for an MP4, issue #38) to the
-    // request's file (see the header comment); `now` starts ExportRun::audioTimeout. Does nothing
-    // while an export runs.
+    // Starts exporting the request; `now` starts ExportRun::audioTimeout.
     // Errors: ui.no_video_take (an MP4 without a Video Take of the Song),
     // export.folder_missing (the destination's folder does not exist; it is not created), and
     // without audio ui.export_plugin_crashed (ExportRun's).
     core::Expected<void> startExport (exporting::ExportRequest request, song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
-    // Cancels the running export (issue #202, ExportRun::cancel): its partial file goes, a file
-    // that was at the destination stays, and the engine plays the Song again. Returns how it
-    // ended: ui.export_cancelled, the render's own Error when it failed before it heard the stop,
+    // Cancels the running export (ExportRun::cancel) and the engine plays the Song again. Returns how
+    // it ended: ui.export_cancelled, the render's own Error when it failed before it heard the stop,
     // or none when it had written its file already (kept, as lastExportedFile) or none ran.
     std::optional<core::Error> cancelExport();
     ExportPhase exportPhase() const;
@@ -281,17 +204,14 @@ public:
     const std::optional<juce::File>& lastExportedFile() const { return lastExport; }
 
     // Stores a change of the Song's settings outside history (song.json, no undo step), from
-    // ui::withSongSetting (ui/SongSettings.h) or song::setActiveLoop (song/LoopEdits.h). Then plays
-    // at the heard Loop's Practice Speed, when it may change (issue #230), and the engine follows
-    // what is heard (hearChange): nothing when that is unchanged, Engine::setMix when only its mix
-    // changed, else a plan rebuild. Nothing is stored when the Song is unchanged; the change's
+    // ui::withSongSetting (ui/SongSettings.h) or song::setActiveLoop (song/LoopEdits.h); the engine then
+    // follows what is heard (hearChange). Nothing is stored when the Song is unchanged; the change's
     // Error changes nothing.
     core::Expected<void> changeSettings (core::Expected<song::Song> changed);
 
-    // Transcribe mode (issue #226, ADR 0010). While transcribing, the engine plays the Transcribe
-    // Mix's mute and solo instead of the Song's (song::withTranscribeMix); otherwise the Song's own
-    // mix. The window sets it as its mode changes; it is not in the Song. Changing it applies the mix
-    // (Engine::setMix) without rebuilding the plan unless the octave-shifted Track changes.
+    // Transcribe mode (ADR 0010). While transcribing, the engine plays the Transcribe Mix
+    // (song::withTranscribeMix); otherwise the Song's own mix. The window sets it as its mode changes;
+    // it is not in the Song.
     void setTranscribing (bool transcribing);
 
     // The camera Video Takes are recorded from (not owned; it must outlive this OpenSong, or be
@@ -321,8 +241,8 @@ public:
 
     // The model and helper a Separation uses (none by default: Separation is unavailable).
     void setSeparationTools (song::SeparationTools tools) { separationTools = std::move (tools); }
-    // Starts separating the Track's Backing Track (see the header comment). Does nothing while one
-    // runs. Errors: song::SeparationRun::start's.
+    // Starts separating the Track's Backing Track. Does nothing while one runs.
+    // Errors: song::SeparationRun::start's.
     core::Expected<void> startSeparation (const song::Id& trackId, song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
     bool isSeparating() const { return std::holds_alternative<SeparationActivity> (activity); }
     // Cancels the running Separation (song::SeparationRun::cancel: the helper is killed, its
@@ -332,7 +252,7 @@ public:
     song::SeparationProgress separationProgress() const;
     std::string separationSourceName() const;
 
-    // Starts converting the Song to `toRate` (see the header comment). Does nothing while one runs.
+    // Starts converting the Song to `toRate`. Does nothing while one runs.
     // Errors: song::SampleRateConversionRun::start's.
     core::Expected<void> startSampleRateConversion (int toRate, song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
     bool isConverting() const { return std::holds_alternative<ConversionActivity> (activity); }
@@ -348,22 +268,19 @@ public:
     // What playback hears of the Song (ui/Listening.h): the heard Song, Loop, band filter and
     // octave-shifted Track.
     Heard heard() const { return listening_.heard (song()); }
-    // Transcribing, the Practice Speed and the renders playback uses (see the header comment).
+    // Transcribing, the Practice Speed and the renders playback uses.
     const Listening& listening() const { return listening_; }
     // Playback is not at the Song's Transpose yet, or renders for it are being made.
     bool isTransposing() const { return listening_.isTransposing (song()); }
 
-    // Sets the Practice Speed (see the header comment). The same value again tries its failed
-    // renders again. While a Loop is heard it is also that Loop's Practice Speed, outside history
-    // (issue #230). Errors: song.practice_speed_out_of_range.
+    // Sets the Practice Speed. The same value again tries its failed renders again. While a Loop is
+    // heard it is also that Loop's Practice Speed, outside history.
+    // Errors: song.practice_speed_out_of_range.
     core::Expected<void> setPracticeSpeed (int speedPercent);
 
-    // Call regularly (window timer): advances the Listening Renders (see the header comment), an export (starts it once the audio has let go of
-    // the plugins, or gives it up after ExportRun::audioTimeout; once it ends, reloads the engine and
-    // returns its Error), finishes a Pass the audio thread has ended, rebuilds the plan when a
-    // plugin loaded or changed its latency (not during a Pass), schedules a write when a plugin
-    // parameter changed, saves the playhead once the transport is stopped, writes a due song.json,
-    // and handles plugin crashes (see the header comment). Returns the errors, not logged.
+    // Call regularly (window timer): advances the running activity and the Listening Renders, rebuilds
+    // the plan when a plugin loaded or changed its latency (not during a Pass), saves what is due and
+    // handles plugin crashes. Returns the errors, not logged.
     std::vector<core::Error> poll (song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
 
 private:
@@ -388,23 +305,22 @@ private:
     // After a history change: detaches the audio when the rate changed since `before`, else
     // hearChange.
     void updateEngine (const Heard& before);
-    // Nothing runs; logs ui.activity_already_running otherwise (see the header comment).
+    // Nothing runs; an OVERDUB_CHECK otherwise.
     bool nothingRuns() const;
     // Every change of `activity` goes through these two, which count it in the ActivityLog.
     void beginActivity (Activity started);
     void endActivity (std::optional<std::string> errorCode);
     // record() with its record point, and whether the transport plays on through it.
     core::Expected<void> startPass (song::SampleCount recordPoint, bool playing);
-    // Stops the transport at `recordPoint` and starts a Pass there, logging ui.record_again with the
-    // Song's most recent Pass, which it follows. The Song has a Pass.
+    // Stops the transport at `recordPoint` and starts a Pass there. The Song has a Pass.
     core::Expected<void> recordAgainFrom (song::SampleCount recordPoint);
     // Ends the running Pass (one must run) with what its recorder finished.
     std::vector<core::Error> finishPass (capture::FinishedPass finished);
-    // The crashes the InsertHost heard since the last poll, as Notice errors (ui.plugin_crashed,
-    // ui.plugin_crashed_repeatedly: slot_ids, names), after the export's Error when they end it.
+    // The crashes the InsertHost heard since the last poll, as Notice errors, after the export's Error
+    // when they end it.
     std::vector<core::Error> handleCrashes();
-    // Lists the cameras again once the camera reports a change; the Armed camera gone is
-    // ui.camera_disconnected (camera_id, during_pass) and is disarmed now, or after the Pass.
+    // Lists the cameras again once the camera reports a change; the Armed camera gone is disarmed now,
+    // or after the Pass.
     std::vector<core::Error> handleCameraChanges();
     void disarmLostCamera();
     void capturePluginState (song::Song& song);
@@ -428,7 +344,7 @@ private:
     capture::Camera* camera = nullptr;
     juce::File cameraCalibrationFile;
     std::vector<capture::CameraDevice> cameras;
-    // Set while a device at another rate than the Song's is attached (ui.sample_rate_mismatch).
+    // Set while a device at another rate than the Song's is attached.
     std::optional<core::Error> rateMismatch;
     // Record Again ran during a Pass: poll() starts the next Pass once that one is finished.
     bool recordAgainAfterPass = false;

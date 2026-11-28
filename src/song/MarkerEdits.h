@@ -5,10 +5,10 @@
 
 #include <string>
 
-// Markers (ADR 0010, issue #227): labelled points in time on the Song, as pure functions. Each
-// change is one undo step with its label (SongPackage::edit). Song::markers stays in time order:
-// every function here leaves it sorted by position, Markers at one position in the order they were
-// placed or moved there.
+// Markers (ADR 0010): labelled points in time on the Song, as pure functions. Each change is one
+// undo step with its label (SongPackage::edit). Song::markers stays in time order: every function
+// here leaves it sorted by position, Markers at one position in the order they were placed or
+// moved there.
 namespace overdub::song
 {
 inline constexpr auto addMarkerLabel = "Add Marker";

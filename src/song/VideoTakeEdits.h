@@ -3,10 +3,10 @@
 #include "core/Error.h"
 #include "song/Song.h"
 
-// Deleting a Video Take from the Edit Timeline (issue #128) as a pure function over the Song. The
-// caller makes the returned Song one undo step labelled deleteVideoTakeLabel (SongPackage::edit).
-// Media is never deleted (ADR 0004): the movie file stays in the package, and the Pass and its
-// Takes stay in the Song.
+// Deleting a Video Take from the Edit Timeline as a pure function over the Song. The caller makes
+// the returned Song one undo step labelled deleteVideoTakeLabel (SongPackage::edit). Media is never
+// deleted (ADR 0004): the movie file stays in the package, and the Pass and its Takes stay in the
+// Song.
 namespace overdub::song
 {
 inline constexpr const char* deleteVideoTakeLabel = "Delete Video Take";

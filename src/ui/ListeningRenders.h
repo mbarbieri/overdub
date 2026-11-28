@@ -17,32 +17,24 @@
 #include <utility>
 #include <vector>
 
-// The Listening Renders (issue #247, ADR 0009, ADR 0010): the offline renders playback plays
-// instead of the Song's own audio, and when it switches to them. Three kinds follow what the open
-// Song wants:
+// The Listening Renders (ADR 0009, ADR 0010): the offline renders playback plays instead of the
+// Song's own audio, and when it switches to them. Three kinds follow what the open Song wants:
 //
-// - Transpose (issue #209): every Backing Track's render of the Song's Transpose, in the package.
+// - Transpose: every Backing Track's render of the Song's Transpose, in the package.
 //   heardTranspose() follows the Song's Transpose only once every render is there; until then the
-//   previous value plays. Switching deletes every other value's renders. At Transpose 0 the
-//   derived audio plays at once. A render of a Backing Track the Song no longer has (an undone
-//   import or Separation) is deleted once no render runs (ui.transpose_renders_deleted: count); a
-//   run rendering one is cancelled at once and started again for the renders still missing.
-// - Practice Speed (issue #212): at any speed but 100%, every source some Clip plays, rendered into
-//   practiceFolder() (a temp folder outside the package, deleted with this) with the Song's
-//   Transpose on its Backing Tracks. heardPracticeSpeed() follows the wanted speed once every
-//   render is there (ui.practice_speed_heard), and every other render is deleted
-//   (ui.practice_renders_deleted: count). While a Loop is heard (issue #231) its window
-//   (song::loopRenderWindow) renders first and is heard as soon as it is there; a second run then
-//   renders the whole Song. At the heard value, a source with no render yet plays silence until
-//   the run that makes it ends.
-// - Octave shift (issue #233): the octave-shifted Track's sources, rendered into the "octave"
-//   folder in practiceFolder() at the heard Practice Speed and Transpose plus the octaves. It is
-//   heard at once: a source with no render yet plays silence until its run ends.
+//   previous value plays. Switching deletes every other value's renders.
+// - Practice Speed: at any speed but 100%, every source some Clip plays, rendered into
+//   practiceFolder() (a temp folder outside the package, deleted with this). heardPracticeSpeed()
+//   follows the wanted speed once every render is there, and every other render is deleted. While a
+//   Loop is heard its window (song::loopRenderWindow) renders first and is heard as soon as it is
+//   there.
+// - Octave shift: the octave-shifted Track's sources, rendered into the "octave" folder in
+//   practiceFolder(). It is heard at once: a source with no render yet plays silence until its run
+//   ends.
 //
 // A run is cancelled as soon as what it renders is no longer wanted. A failed render keeps what
-// plays, is handed back by advance() once (song.transpose_render_failed or
-// song.practice_render_failed) and is not tried again until its key changes (the Transpose; the
-// Practice Speed or Transpose; the Track, its shift or the heard key) or retryPracticeRenders().
+// plays, is handed back by advance() once and is not tried again until its key changes or
+// retryPracticeRenders().
 //
 // Whenever what heardTranspose(), heardPracticeSpeed() or practicePlayback() answers changes, it
 // calls `playHeard` (the owner reloads the engine), before it deletes renders no longer heard.

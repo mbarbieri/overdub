@@ -10,18 +10,10 @@
 #include <string>
 #include <vector>
 
-// The always-visible top bar (issue #9 resolution): Record · Edit · Transcribe (issue #225), the transport (⏮ ▶/■ ●) with
-// the clock and its REC · PASS n line, Undo / Redo naming their steps, and Export..., which opens
-// the Export sheet (issue #200); while an export runs, its status and progress stand in its place,
-// with ✕, which cancels it (issue #202). Before it, Transpose (issue #209): "TRANSPOSE" over the
-// field, "st" and a spinner while its renders run; the field is highlighted unless Transpose is 0,
-// and a whole number typed into it runs set_transpose with the Song's cents kept. The fine tune in
-// cents is set in the Transcribe column (issue #232); while it is not 0 the field's tooltip names
-// the whole Transpose ("+3 +20 ct"). Before that, Practice Speed (issue #212) the
-// same way: "PRACTICE SPEED" over the field, "%" and a spinner; highlighted unless 100, and a whole
-// number typed into it runs set_practice_speed.
-// While a control client is connected it names the controlling process (ADR 0008 Security, issue
-// #177). Thin: it shows a TopBarState and turns clicks into Intents.
+// The always-visible top bar: the mode buttons, the transport with its clock, Undo / Redo, the
+// Practice Speed and Transpose fields, and Export... or the running export's progress. While a
+// control client is connected it names the controlling process (ADR 0008 Security). Thin: it shows
+// a TopBarState and turns clicks into Intents.
 namespace overdub::ui
 {
 struct TopBarState
@@ -67,8 +59,8 @@ std::optional<int> parseTranspose (const std::string& text);
 // spaces around; none for anything else. The range is the handler's to check.
 std::optional<int> parsePracticeSpeed (const std::string& text);
 
-// A whole number of Hz typed into a band filter field (issue #234): digits, an optional "Hz" after
-// them (any case), and spaces around; none for anything else. The range is the handler's to check.
+// A whole number of Hz typed into a band filter field: digits, an optional "Hz" after them (any
+// case), and spaces around; none for anything else. The range is the handler's to check.
 std::optional<int> parseHertz (const std::string& text);
 
 // The indicator's name line: "<first>", or "<first> +N" with N other processes; empty with none.

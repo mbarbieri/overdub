@@ -23,10 +23,9 @@
 // Message thread only. It is the app's ui::LiveAudio: a new device choice is applied by saving it
 // and building a new LiveEngine.
 //
-// Device changes (issue #41, ADR 0004 amendment): it listens to the device manager and reports a
-// change that matters (engine/DeviceSettings.h, classifyDeviceChange) through onDeviceChange,
-// logged as app.device_changed. The owner answers by building a new LiveEngine, never from inside
-// the callback. A change is reported once: the same classification is not reported again until
+// Device changes (ADR 0004 amendment): it reports a change that matters (classifyDeviceChange)
+// through onDeviceChange. The owner answers by building a new LiveEngine, never from inside the
+// callback. A change is reported once: the same classification is not reported again until
 // another one was seen, so a saved choice that is plugged in but will not open causes no loop.
 namespace overdub::app
 {
@@ -36,7 +35,7 @@ public:
     // Opens the saved device, or the system default when there is none or it fails to open.
     // Writes the opened device as this machine's choice when no choice was saved yet. With
     // songSampleRate (the open Song's rate), a device that runs at another rate but offers that one
-    // is switched to it (app.device_rate_matched); the saved choice keeps its own rate.
+    // is switched to it; the saved choice keeps its own rate.
     explicit LiveEngine (std::optional<int> songSampleRate = std::nullopt);
     // Stops the timer, unregisters the binding and closes the device; the members then go in
     // reverse declaration order (see below).
@@ -58,9 +57,8 @@ public:
     // The offset stored for calibrationKey(); none when the device was never calibrated at this rate
     // (or the file is unreadable): Takes are then placed with reported latency only.
     std::optional<song::SampleCount> storedCalibrationOffset() const override { return storedCalibration; }
-    // A calibration just stored for this device (issue #39): Passes recorded from now are placed
-    // with it, and the device binding logs it if the device starts again. The device and the engine
-    // keep running.
+    // A calibration just stored for this device: Passes recorded from now are placed with it. The
+    // device and the engine keep running.
     void setCalibrationOffset (song::SampleCount offsetSamples) override;
 
     // The open device's sample rate in Hz; 0 without a device.

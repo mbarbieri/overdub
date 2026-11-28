@@ -12,22 +12,22 @@
 #include <optional>
 #include <vector>
 
-// Practice Speed (ADR 0009, issue #212): the whole Song played slower or faster at its own pitch,
-// for rehearsing. It is not part of the Song: not saved, not an undo step (ui::OpenSong holds it).
+// Practice Speed (ADR 0009): the whole Song played slower or faster at its own pitch, for
+// rehearsing. It is not part of the Song: not saved, not an undo step (ui::OpenSong holds it).
 //
 // At a Practice Speed other than 100, each source some Clip plays is heard through a render made in
 // one pass from its derived audio (song/TransposeRender.h renderAtPracticeSpeed), with the Song's
 // Transpose applied to a Backing Track. Renders are temporary files in a folder outside the package:
 //   take-<id>.speed80.wav                  a Take's (every Transpose)
 //   backing-<id>.transpose+3.speed80.wav   a Backing Track's at Transpose +3 (transposeFileTag)
-// While a Loop loops in Transcribe mode (issue #231, ADR 0009 "The active Loop renders first"), a
-// source is first rendered only over the source samples its Clips play in the Loop's window (the
-// Loop plus loopRenderMarginSeconds each side), as a render of the whole length that is silent
-// outside them, named by that source range:
+// While a Loop loops in Transcribe mode (ADR 0009 "The active Loop renders first"), a source is
+// first rendered only over the source samples its Clips play in the Loop's window (the Loop plus
+// loopRenderMarginSeconds each side), as a render of the whole length that is silent outside them,
+// named by that source range:
 //   take-<id>.speed80.range12000-96000.wav
 // A source's whole render, once there, is preferred to any range render.
-// The Focus Track's octave shift (issue #233, ADR 0010) is rendered the same way, in the same one
-// pass, into a key with an octaveShift, at any Practice Speed (100% included):
+// The Focus Track's octave shift (ADR 0010) is rendered the same way, in the same one pass, into a
+// key with an octaveShift, at any Practice Speed (100% included):
 //   take-<id>.octave+1.speed100.wav
 //   backing-<id>.transpose+3.octave-1.speed80.wav
 namespace overdub::song
@@ -62,8 +62,8 @@ SampleRange loopRenderWindow (SampleCount loopStart, SampleCount loopEnd, int sa
 std::optional<SampleRange> sourceRangeIn (const Song& song, const ClipSource& source, SampleRange window);
 
 // What a set of renders is made for: a Practice Speed, the Transpose its Backing Tracks are at, and
-// the octave shift every source is shifted by (the Focus Track's, issue #233). 100% with no octave
-// shift needs no render.
+// the octave shift every source is shifted by (the Focus Track's). 100% with no octave shift needs
+// no render.
 struct PracticeRenderKey
 {
     int speedPercent = normalPracticeSpeed;
@@ -116,13 +116,8 @@ int deletePracticeRendersExcept (const juce::File& folder, const Song& song, Pra
 // advance() (message thread) hands back how it ended. It reads and writes only its jobs' files, so
 // the Song may change while it runs. `loopWindow` is the Loop's window (loopRenderWindow) it was
 // started for, none outside a Loop: the owner cancels a run whose key or window is no longer
-// wanted. Its scope is "loop" when its jobs are range renders, else "song". Logs
-// song.practice_speed_started (info: speed_percent, semitones, cents, octave_shift, renders, scope, and for a "loop"
-// run window_start and window_end in Song samples) and, once every render is written, song.practice_speed_rendered (info: the
-// same and duration_ms). The first failed render ends the run (its Error with source_kind and
-// source_id). cancel() stops the worker after its current block, logging
-// song.practice_speed_cancelled (info: the same, renders_done, duration_ms) unless every render
-// was written. Destroying a running run cancels it.
+// wanted. The first failed render ends the run (its Error with source_kind and source_id).
+// cancel() stops the worker after its current block. Destroying a running run cancels it.
 class PracticeSpeedRun
 {
 public:

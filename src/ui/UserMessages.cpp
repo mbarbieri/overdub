@@ -138,7 +138,7 @@ std::optional<std::string> exportFinishedSentence (const core::Fields& fields)
         return std::nullopt;
     return "Exported to " + fields["file_name"].get<std::string>() + ".";
 }
-// "Couldn't reopen “Name”: ", the start of both Last Song Notices (issue #207).
+// "Couldn't reopen “Name”: ", the start of both Last Song Notices.
 std::string couldNotReopen (const core::Fields& fields)
 {
     return "Couldn't reopen \u201c" + fields["name"].get<std::string>() + "\u201d: ";

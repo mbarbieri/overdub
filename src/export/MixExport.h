@@ -11,16 +11,12 @@
 #include <memory>
 #include <optional>
 
-// An Export's work (issue #37): render the mix offline (MixRender) and write it (MixFileWriter)
-// to the requested file, faster than real time: the whole Song span, or exactly the request's Loop
-// range (issue #235), with no tail after it.
+// An Export's work: render the mix offline (MixRender) and write it (MixFileWriter) to the
+// requested file, faster than real time.
 //
 // exportMix writes a hidden sibling of the destination first and renames it over the destination
 // only once the file is complete, so a failed or cancelled export leaves no partial file and an
-// existing file is replaced whole. Logs export.started and export.finished (info), with loop_id
-// and start_sample when it writes a Loop's range.
-//
-// The destination's folder must exist: an export never creates it (issue #201).
+// existing file is replaced whole. The destination's folder must exist: an export never creates it.
 //
 // Errors: export.nothing_to_export (the Song has no Clips, whatever its Insert Chains' tails), export.cancelled,
 // export.folder_missing (path), export.format_unavailable, export.write_failed (path, step: create |

@@ -36,8 +36,7 @@ public:
     // Errors: song.history_unreadable: `path` is the history file that failed, `cause` the
     // underlying Error code (song.read_failed, song.json_unparsable, song.json_invalid,
     // song.history_index_invalid, song.format_too_new, song.migration_failed), plus the cause's
-    // own fields. A stray snapshot file that cannot be deleted is logged as
-    // song.snapshot_delete_failed (warn, path).
+    // own fields.
     static core::Expected<SongHistory> load (const juce::File& directory, BeforeRenameHook beforeRename);
 
     // Deletes `directory` and starts it over with `baseline` as the only snapshot.

@@ -8,8 +8,7 @@
 #include <vector>
 
 // The clap measurement (ADR 0005): how far a Video Take sits from its Pass's audio, measured on
-// claps. `overdub --selftest clap <package>` reports it, and the camera calibration flow
-// (slice 18) reuses it. Pure: the caller decodes the Take and reads the movie's frames.
+// claps. Pure: the caller decodes the Take and reads the movie's frames.
 //
 // Audio: each clap is the first sample over 30% of the Take's peak, at least 250 ms after the
 // previous clap. Video: around where the clap should appear, the frame-to-frame motion peaks

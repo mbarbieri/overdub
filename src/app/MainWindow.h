@@ -17,14 +17,11 @@
 
 namespace overdub::app
 {
-// The one top-level window (issue #27). Closing it quits the app. It owns the camera (issue #35),
-// the content (ui::MainComponent) and the ui::Workspace, which holds the live audio and the open
-// Song and runs the App Intents (issue #170). The window keeps what needs native dialogs and
-// windows: the File menu (New Song, Open, Duplicate, whose dialogs' answers run App Intents, and
-// the Song items of ui/SongMenuItems.h: Export..., which opens the Export sheet, and Cancel Export), Undo / Redo in the Edit menu, the settings window with
-// the audio device picker and the calibration panel (per machine), which the Workspace shows and
-// hides through onShowSettings, and quitting (onQuit). While a Pass or a loopback calibration
-// runs, the menu items that would interrupt it are disabled.
+// The one top-level window. Closing it quits the app. It owns the camera, the content
+// (ui::MainComponent) and the ui::Workspace, which holds the live audio and the open Song and runs
+// the App Intents. The window keeps what needs native dialogs and windows: the menu bar, the
+// settings window (per machine, shown and hidden by the Workspace through onShowSettings), and
+// quitting (onQuit). Menu items read ui/Availability.h like every other control.
 class MainWindow final : public juce::DocumentWindow, private juce::MenuBarModel
 {
 public:
@@ -37,7 +34,7 @@ public:
     ~MainWindow() override;
 
     void closeButtonPressed() override;
-    // Runs quit, which is refused (with a Notice) while a Separation runs (ui/Availability.h).
+    // Runs quit through ui/Availability.h like any other App Intent.
     void requestQuit();
 
 private:
@@ -54,7 +51,7 @@ private:
     void updateTitle();
 
     juce::String appName;
-    // Creates every open Song's AUs out-of-process (issue #33); outlives the Workspace.
+    // Creates every open Song's AUs out-of-process (ADR 0002); outlives the Workspace.
     plugin::AudioUnitLoader pluginLoader;
     // Outlives the Workspace, whose open Song uses it until it closes.
     std::unique_ptr<capture::Camera> camera;

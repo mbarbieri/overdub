@@ -9,10 +9,8 @@
 #include <string>
 #include <vector>
 
-// Record mode's look-ahead strip and whole-Song overview (issue #32, ADR 0004 amendments for
-// issues #14 and #15), pure and without JUCE: the strip's 30 s window with its fixed playhead at
-// 20%, the combined envelope of the audible Backing Track Clips from the peaks cache, the
-// "Silence in 4.0 s" / "Music back in 3.1 s" countdown, and the overview's sample <-> x. The LookAheadStrip and SongOverview Components only call these.
+// Record mode's look-ahead strip and whole-Song overview (ADR 0004 amendments), pure and without
+// JUCE. The LookAheadStrip and SongOverview Components only call these.
 namespace overdub::ui
 {
 using song::SampleCount;

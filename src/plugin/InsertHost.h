@@ -17,31 +17,21 @@
 #include <string>
 #include <vector>
 
-// The plugins of an open Song's Insert Chains (issue #33). One processor per Insert Chain slot (by
-// slot id, the Tracks' chains and the Master's), created asynchronously through an Instantiator
+// The plugins of an open Song's Insert Chains. One processor per Insert Chain slot (by slot id,
+// the Tracks' chains and the Master's), created asynchronously through an Instantiator
 // (AudioUnitLoader in the app: out-of-process AUs, ADR 0002) and kept alive across render plans:
 // each plan runs it through an engine::SharedInsertNode, so editing the Song never re-creates a
 // plugin or loses its state.
 //
-// - sync() follows the Song: a slot with no processor starts loading (its saved state, stateHash,
-//   is restored when it arrives), a slot the Song lost is released (plans that still run it keep
-//   it alive until the engine frees them, off the audio thread), unless the caller keeps it hosted
-//   (RemovedSlots::keep: an export may still render it, and only a hosted plugin's crash is heard). A slot that failed stays failed:
-//   an inert placeholder, its Song entry and state kept.
-// - The engine plays only ready slots that are not bypassed (insertFactory(); issue #34: a
-//   bypassed slot is left out of the plan, latency included, and keeps its plugin and state).
-//   takeGraphChanged() says when a new plan is needed: a slot became ready, or a ready plugin's
-//   latency is not the one the last plan used.
-// - captureStates() writes every ready plugin's state into its slot (ADR 0004 blobs); the package
-//   calls it on each history step and debounced write. takeStateChanged() says a parameter moved.
-// - Crash recovery (issue #40, ADR 0002): when a plugin's hosting process dies (an
-//   InvalidationWatch hears kAudioComponentInstanceInvalidationNotification for its AU; tests call
-//   pluginCrashed), its slot becomes crashed: every node that runs it passes audio through from
-//   then on (engine::SharedInsertNode), its processor is released, the next plan leaves it out
-//   (takeGraphChanged) and takeCrashes() reports it once. reloadCrashed() loads it again with the
-//   state its Song slot holds then (the last capture: a dead plugin's own state cannot be read).
-//   A slot reloads after at most maxCrashReloads crashes; after one more it stays crashed until
-//   the Song is opened again (or the slot leaves the Song and comes back).
+// - A slot the Song lost is released, but plans that still run it keep it alive until the engine
+//   frees them, off the audio thread. RemovedSlots::keep keeps it hosted instead (an export may
+//   still render it, and only a hosted plugin's crash is heard).
+// - A bypassed slot is left out of the plan (latency included) and keeps its plugin and state.
+// - captureStates() writes every ready plugin's state into its slot (ADR 0004 blobs).
+// - Crash recovery (ADR 0002 amendment): when a plugin's hosting process dies (InvalidationWatch;
+//   tests call pluginCrashed), every node that runs it passes audio through from then on
+//   (engine::SharedInsertNode) and its processor is released. A dead plugin's own state cannot be
+//   read, so reloadCrashed() restores the state its Song slot holds then (the last capture).
 //
 // Message thread only (the plugins' parameter callbacks may come from any thread).
 namespace overdub::plugin
@@ -91,8 +81,7 @@ public:
     InsertHost& operator= (const InsertHost&) = delete;
 
     // Starts loading every slot of the Song that has no processor, releases those of slots it no
-    // longer has. Logs plugin.insert_requested (debug: slot_id, component) and
-    // plugin.insert_released (debug: slot_id).
+    // longer has.
     void sync (const song::Song& song, RemovedSlots removed = RemovedSlots::release);
 
     // The engine's InsertFactory for the next plan: per chain, a SharedInsertNode for each ready
@@ -109,41 +98,33 @@ public:
     std::optional<InsertStatus> status (const song::Id& slotId) const;
     // The slot's ready processor, or null.
     juce::AudioProcessor* processor (const song::Id& slotId) const;
-    // The same, shared: an editor window keeps it alive until it closes (issue #34).
+    // The same, shared: an editor window keeps it alive until it closes.
     std::shared_ptr<juce::AudioProcessor> sharedProcessor (const song::Id& slotId) const;
 
     // True once since a slot became ready or a ready plugin's latency changed from what the last
-    // insertFactory() saw (logs plugin.latency_changed, info: slot_id, from, to).
+    // insertFactory() saw.
     bool takeGraphChanged();
     // True once since any ready plugin reported a parameter change.
     bool takeStateChanged();
 
     // Stores the state of every ready slot of the Song and sets its stateHash. A slot whose state
-    // cannot be captured or stored keeps its hash; each such failure is logged (warn, with
-    // slot_id and name: plugin.state_capture_failed or the store's code) and counted. Returns the
-    // number of failures.
+    // cannot be captured or stored keeps its hash. Returns the number of failures.
     int captureStates (song::Song& song, const StateStore& store);
 
-    // The slot whose ready processor this is crashed (see the header comment). Ignored for a
-    // processor that is not a ready slot's (a repeated notification for the same crash). Logs
-    // plugin.invalidated (warn: slot_id, name, component, version, latency_samples (as the last plan
-    // used it) and tail_seconds (as loaded): a dead plugin is not asked,
-    // out_of_process, crashes, will_reload).
+    // The slot whose ready processor this is crashed. Ignored for a processor that is not a ready
+    // slot's (a repeated notification for the same crash).
     void pluginCrashed (const juce::AudioProcessor& processor);
     // kAudioComponentInstanceInvalidationNotification named this AU instance (InvalidationWatch),
     // received as `receipt`: pluginCrashed for the ready slot whose AU it is, unless that slot's
-    // load was requested after the notification was received (its AU reuses a dead AU's address,
-    // issue #66; a repeat for an already dead process carries its first Receipt, issue #79);
-    // plugin.invalidation_unmatched (debug: reused_address, true when such a slot had
-    // the address) otherwise.
+    // load was requested after the notification was received (its AU reuses a dead AU's address;
+    // see InvalidationWatch.h).
     void audioUnitInvalidated (const void* audioUnit, InvalidationWatch::Receipt receipt);
     // True for a crashed slot that will not reload (it crashed more than maxCrashReloads times).
     bool crashedForGood (const song::Id& slotId) const;
     // Every crash since the last call, in the order they happened.
     std::vector<InsertCrash> takeCrashes();
     // Starts loading every crashed slot of the Song that may still reload, with the Song's slot
-    // as it is now (its stateHash restored on arrival). Returns how many it started. Logs
-    // plugin.insert_reloading (info: slot_id, crashes).
+    // as it is now (its stateHash restored on arrival). Returns how many it started.
     int reloadCrashed (const song::Song& song);
 
     // Prepares every ready plugin for a new device shape. Invariant (the caller's): no plan may be

@@ -135,6 +135,30 @@ TEST_CASE ("clicking a Video Take selects it; selecting a Clip or empty lane spa
     CHECK (f.song() == before);
 }
 
+TEST_CASE ("a Video Take whose movie cannot be read is a narrow block at its start that still selects it", "[ui][edit][video_takes]")
+{
+    VideoTakeFixture f;
+    const auto readableBlock = f.timeline().videoTakeBounds (f.newerTake);
+    REQUIRE (readableBlock.getWidth() > Timeline::unreadableVideoTakeWidth);
+
+    // The spans the window shows, with the newer Video Take's movie unreadable: no known end.
+    TimelineState state;
+    state.song = f.song();
+    state.videoTakes = f.openSong->videoPlayback().spans (f.song());
+    const auto newer = std::ranges::find (state.videoTakes, f.newerTake, &overdub::video::VideoTakeSpan::videoTakeId);
+    REQUIRE (newer != state.videoTakes.end());
+    newer->end = newer->start;
+    newer->readable = false;
+    f.timeline().show (state);
+
+    const auto narrowBlock = f.timeline().videoTakeBounds (f.newerTake);
+    CHECK (narrowBlock.getX() == readableBlock.getX());
+    CHECK (narrowBlock.getWidth() == Timeline::unreadableVideoTakeWidth);
+
+    clickAt (f.timeline(), narrowBlock.getCentre());
+    CHECK (f.window->songView()->selected (SelectionKind::videoTake) == f.newerTake);
+}
+
 TEST_CASE ("with a Video Take selected the toolbar shows it with Delete enabled, and S does nothing", "[ui][edit][video_takes]")
 {
     VideoTakeFixture f;

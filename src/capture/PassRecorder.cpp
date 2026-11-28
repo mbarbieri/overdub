@@ -197,8 +197,8 @@ PassRecorder::~PassRecorder()
     if (finished || session == nullptr)
         return;
 
-    // A Pass the audio thread already ended (finishing off the message thread, issue #90) leaves
-    // the engine untouched: it may be gone.
+    // A Pass the audio thread already ended (finishing off the message thread) leaves the engine
+    // untouched: it may be gone.
     if (! hasStopped())
         requestStop();
     if (! waitUntilStopped (std::chrono::milliseconds (2000)))
@@ -264,7 +264,7 @@ std::optional<FinishedPass> PassRecorder::poll (song::SongPackage::Clock::time_p
 {
     if (finished || ! hasStopped())
         return std::nullopt;
-    // The movie completes off this thread (issue #70): the Pass is finished once it has.
+    // The movie completes off this thread: the Pass is finished once it has.
     prepareFinish();
     if (! isReadyToFinish())
         return std::nullopt;
@@ -277,7 +277,7 @@ std::optional<FinishedPass> PassRecorder::release (std::chrono::milliseconds tim
     if (! waitUntilStopped (timeout))
         return FinishedPass { engine::RecordStopReason::none,
                               std::unexpected (core::Error { "capture.stop_timeout", "the audio device did not end the Pass", { { "pass_id", passIdentifier }, { "timeout_ms", timeout.count() } } }) };
-    // The movie may complete after the engine is gone: poll() finishes the Pass then (issue #90).
+    // The movie may complete after the engine is gone: poll() finishes the Pass then.
     return poll();
 }
 

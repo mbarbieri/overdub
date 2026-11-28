@@ -35,16 +35,6 @@
 // and intent::SongSetting, the Song settings outside history (ui/SongSettings.h).
 // Each owner visits its group with core::visitExhaustively, so an alternative without a handler does
 // not compile, and a struct without `op` and `fields` cannot be an alternative.
-//
-// Keys (issue #9 resolution, issues #27, #28, #128, #200, #225): 1, 2 and 3 pick a mode, R records,
-// Space plays or stops, command-Z / shift-command-Z undo and redo, command-E opens the Export sheet,
-// I shows or hides the Transcribe column, K adds a Marker at the playhead (issue #227), and S,
-// backspace (or forward delete) and the left and right arrows split, delete and nudge, which their
-// handlers refuse outside Edit mode (and ui/Availability.h refuses in Transcribe mode). When the
-// delete target (ui/Selection.h) is a Marker or a Loop, backspace and forward delete delete it
-// instead (delete_marker, delete_loop). Loops (issue #228): [ marks a Loop start at the playhead, ] makes
-// the Loop up to the playhead, Esc cancels a pending start, L toggles looping, option-left and
-// option-right select the previous and next Loop, option-1..option-9 the n-th.
 namespace overdub::ui
 {
 enum class Direction
@@ -72,7 +62,7 @@ using core::field;
 //==============================================================================
 // App: the open Song's lifecycle, the device, calibration, the app.
 
-struct NewSongAt // File > New Song..., after the save dialog
+struct NewSongAt
 {
     static constexpr std::string_view op = "new_song_at";
     core::AbsolutePath path;
@@ -80,7 +70,7 @@ struct NewSongAt // File > New Song..., after the save dialog
     static constexpr auto fields = std::tuple { field ("path", &NewSongAt::path) };
 };
 
-struct OpenSongAt // File > Open..., and the no-Song page's Open
+struct OpenSongAt
 {
     static constexpr std::string_view op = "open_song_at";
     core::AbsolutePath path;
@@ -88,14 +78,14 @@ struct OpenSongAt // File > Open..., and the no-Song page's Open
     static constexpr auto fields = std::tuple { field ("path", &OpenSongAt::path) };
 };
 
-struct ReopenLastSong // launch (issue #206): opens the Last Song as open_song_at does
+struct ReopenLastSong // opens the Last Song as open_song_at does
 {
     static constexpr std::string_view op = "reopen_last_song";
     bool operator== (const ReopenLastSong&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct DuplicateSongTo // File > Duplicate...
+struct DuplicateSongTo
 {
     static constexpr std::string_view op = "duplicate_song_to";
     core::AbsolutePath path;
@@ -103,7 +93,7 @@ struct DuplicateSongTo // File > Duplicate...
     static constexpr auto fields = std::tuple { field ("path", &DuplicateSongTo::path) };
 };
 
-struct ConvertSampleRate // File > Convert Sample Rate > rate, and the ui.sample_rate_mismatch Notice's action
+struct ConvertSampleRate
 {
     static constexpr std::string_view op = "convert_sample_rate";
     int rate = 0;
@@ -111,7 +101,7 @@ struct ConvertSampleRate // File > Convert Sample Rate > rate, and the ui.sample
     static constexpr auto fields = std::tuple { field ("rate", &ConvertSampleRate::rate) };
 };
 
-struct ShowSettings // Overdub > Settings..., and the Settings window's close button
+struct ShowSettings
 {
     static constexpr std::string_view op = "show_settings";
     bool shown = true;
@@ -119,7 +109,7 @@ struct ShowSettings // Overdub > Settings..., and the Settings window's close bu
     static constexpr auto fields = std::tuple { field ("shown", &ShowSettings::shown) };
 };
 
-struct ApplyDeviceSettings // the Settings window's device pickers
+struct ApplyDeviceSettings
 {
     static constexpr std::string_view op = "apply_device_settings";
     std::string deviceType;
@@ -169,7 +159,7 @@ struct SaveCameraCalibration
                                                 field ("offset_ms", &SaveCameraCalibration::offsetMs) };
 };
 
-struct Quit // the window's close button, command-Q
+struct Quit
 {
     static constexpr std::string_view op = "quit";
     bool operator== (const Quit&) const = default;
@@ -179,7 +169,7 @@ struct Quit // the window's close button, command-Q
 //==============================================================================
 // Window: what the main window shows besides the Song. Needs no Song.
 
-struct ShowMode // keys 1, 2 and 3, the top bar's mode buttons
+struct ShowMode
 {
     static constexpr std::string_view op = "show_mode";
     Mode mode = Mode::record;
@@ -187,14 +177,14 @@ struct ShowMode // keys 1, 2 and 3, the top bar's mode buttons
     static constexpr auto fields = std::tuple { enumField ("mode", &ShowMode::mode, core::EnumNames<Mode> { modeNames }) };
 };
 
-struct DismissAlerts // OK on every open Alert
+struct DismissAlerts
 {
     static constexpr std::string_view op = "dismiss_alerts";
     bool operator== (const DismissAlerts&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct SetTranscribeColumnVisible // I (issue #225): remembered per Mac (ui/WindowSettings.h), not in the Song
+struct SetTranscribeColumnVisible // remembered per Mac (ui/WindowSettings.h), not in the Song
 {
     static constexpr std::string_view op = "set_transcribe_column_visible";
     bool visible = true;
@@ -233,7 +223,7 @@ struct TrimClipEnd
     static constexpr auto fields = std::tuple { field ("clip_id", &TrimClipEnd::clipId), field ("end", &TrimClipEnd::end) };
 };
 
-struct SetClipFadeIn // a fade handle drag, or the toolbar's Fade In field
+struct SetClipFadeIn
 {
     static constexpr std::string_view op = "set_clip_fade_in";
     song::Id clipId;
@@ -260,7 +250,7 @@ struct SetClipGain
     static constexpr auto fields = std::tuple { field ("clip_id", &SetClipGain::clipId), field ("gain_db", &SetClipGain::gainDb) };
 };
 
-struct BringBackPass // ↺ on a Pass row
+struct BringBackPass
 {
     static constexpr std::string_view op = "bring_back_pass";
     song::Id passId;
@@ -268,7 +258,7 @@ struct BringBackPass // ↺ on a Pass row
     static constexpr auto fields = std::tuple { field ("pass_id", &BringBackPass::passId) };
 };
 
-struct SetTrackVolume // a Mixer or Record row fader: drag end, double-click, a committed arrow burst
+struct SetTrackVolume
 {
     static constexpr std::string_view op = "set_track_volume";
     song::Id trackId;
@@ -294,7 +284,7 @@ struct SetMasterVolume
     static constexpr auto fields = std::tuple { field ("volume_db", &SetMasterVolume::volumeDb) };
 };
 
-struct SetTrackMute // M on a Record row, an Edit header or a Mixer strip
+struct SetTrackMute
 {
     static constexpr std::string_view op = "set_track_mute";
     song::Id trackId;
@@ -329,7 +319,7 @@ struct MoveInsert
     static constexpr auto fields = std::tuple { field ("slot_id", &MoveInsert::slotId), field ("to_index", &MoveInsert::toIndex) };
 };
 
-struct SetInsertBypassed // the chip's bypass, and the plugin window's
+struct SetInsertBypassed
 {
     static constexpr std::string_view op = "set_insert_bypassed";
     song::Id slotId;
@@ -338,7 +328,7 @@ struct SetInsertBypassed // the chip's bypass, and the plugin window's
     static constexpr auto fields = std::tuple { field ("slot_id", &SetInsertBypassed::slotId), field ("bypassed", &SetInsertBypassed::bypassed) };
 };
 
-struct MoveMarker // a Marker dragged along the Loop/Marker strip (issue #227)
+struct MoveMarker
 {
     static constexpr std::string_view op = "move_marker";
     song::Id markerId;
@@ -347,7 +337,7 @@ struct MoveMarker // a Marker dragged along the Loop/Marker strip (issue #227)
     static constexpr auto fields = std::tuple { field ("marker_id", &MoveMarker::markerId), field ("position", &MoveMarker::position) };
 };
 
-struct RenameMarker // a name typed after double-clicking a Marker on the strip
+struct RenameMarker
 {
     static constexpr std::string_view op = "rename_marker";
     song::Id markerId;
@@ -356,7 +346,7 @@ struct RenameMarker // a name typed after double-clicking a Marker on the strip
     static constexpr auto fields = std::tuple { field ("marker_id", &RenameMarker::markerId), field ("name", &RenameMarker::name) };
 };
 
-struct DeleteMarker // backspace or forward delete while a Marker is selected
+struct DeleteMarker
 {
     static constexpr std::string_view op = "delete_marker";
     song::Id markerId;
@@ -364,7 +354,7 @@ struct DeleteMarker // backspace or forward delete while a Marker is selected
     static constexpr auto fields = std::tuple { field ("marker_id", &DeleteMarker::markerId) };
 };
 
-struct ResizeLoop // a Loop's edge dragged along the Loop/Marker strip (issue #228)
+struct ResizeLoop
 {
     static constexpr std::string_view op = "resize_loop";
     song::Id loopId;
@@ -374,7 +364,7 @@ struct ResizeLoop // a Loop's edge dragged along the Loop/Marker strip (issue #2
     static constexpr auto fields = std::tuple { field ("loop_id", &ResizeLoop::loopId), field ("start", &ResizeLoop::start), field ("end", &ResizeLoop::end) };
 };
 
-struct RenameLoop // a name typed after double-clicking a Loop on the strip
+struct RenameLoop
 {
     static constexpr std::string_view op = "rename_loop";
     song::Id loopId;
@@ -383,7 +373,7 @@ struct RenameLoop // a name typed after double-clicking a Loop on the strip
     static constexpr auto fields = std::tuple { field ("loop_id", &RenameLoop::loopId), field ("name", &RenameLoop::name) };
 };
 
-struct DeleteLoop // backspace or forward delete: the active Loop in Transcribe mode, the selected one in Edit
+struct DeleteLoop // the active Loop in Transcribe mode, the selected one in Edit
 {
     static constexpr std::string_view op = "delete_loop";
     song::Id loopId;
@@ -402,28 +392,28 @@ using MixEdit = std::variant<SetTrackVolume, SetTrackPan, SetMasterVolume>;
 //==============================================================================
 // Song: transport and history.
 
-struct Record // R, the ● button
+struct Record
 {
     static constexpr std::string_view op = "record";
     bool operator== (const Record&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct RecordAgain // ⇧R, File ▸ Record Again, double-Space in Record mode
+struct RecordAgain
 {
     static constexpr std::string_view op = "record_again";
     bool operator== (const RecordAgain&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct PlayOrStop // Space, the ▶/■ button
+struct PlayOrStop
 {
     static constexpr std::string_view op = "play_or_stop";
     bool operator== (const PlayOrStop&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct Rewind // ⏮
+struct Rewind
 {
     static constexpr std::string_view op = "rewind";
     bool operator== (const Rewind&) const = default;
@@ -444,7 +434,7 @@ struct Redo
     static constexpr auto fields = std::tuple {};
 };
 
-struct Seek // a click on the Edit ruler or the Record overview
+struct Seek
 {
     static constexpr std::string_view op = "seek";
     static constexpr bool runsPerFrame = true;
@@ -453,7 +443,7 @@ struct Seek // a click on the Edit ruler or the Record overview
     static constexpr auto fields = std::tuple { field ("sample", &Seek::sample) };
 };
 
-struct JumpToPass // a click on a Record Pass row
+struct JumpToPass
 {
     static constexpr std::string_view op = "jump_to_pass";
     song::Id passId;
@@ -461,7 +451,7 @@ struct JumpToPass // a click on a Record Pass row
     static constexpr auto fields = std::tuple { field ("pass_id", &JumpToPass::passId) };
 };
 
-struct Nudge // ← and → in Edit mode
+struct Nudge
 {
     static constexpr std::string_view op = "nudge";
     Direction direction = Direction::forward;
@@ -479,7 +469,7 @@ struct AddTrack
     static constexpr auto fields = std::tuple {};
 };
 
-struct ImportFiles // Import... after its chooser, or files dropped on the Timeline
+struct ImportFiles
 {
     static constexpr std::string_view op = "import_files";
     std::vector<core::AbsolutePath> files;
@@ -487,7 +477,7 @@ struct ImportFiles // Import... after its chooser, or files dropped on the Timel
     static constexpr auto fields = std::tuple { field ("files", &ImportFiles::files) };
 };
 
-struct DeleteTrack // × on an Edit header, after Delete in its confirmation
+struct DeleteTrack // the confirmed delete
 {
     static constexpr std::string_view op = "delete_track";
     song::Id trackId;
@@ -495,7 +485,7 @@ struct DeleteTrack // × on an Edit header, after Delete in its confirmation
     static constexpr auto fields = std::tuple { field ("track_id", &DeleteTrack::trackId) };
 };
 
-struct MoveTrack // a grip drop
+struct MoveTrack
 {
     static constexpr std::string_view op = "move_track";
     song::Id trackId;
@@ -531,7 +521,7 @@ struct SetMonitoring
     static constexpr auto fields = std::tuple { field ("track_id", &SetMonitoring::trackId), field ("on", &SetMonitoring::on) };
 };
 
-struct StartSeparation // Separate... in a Record row's menu
+struct StartSeparation
 {
     static constexpr std::string_view op = "start_separation";
     song::Id trackId;
@@ -539,7 +529,7 @@ struct StartSeparation // Separate... in a Record row's menu
     static constexpr auto fields = std::tuple { field ("track_id", &StartSeparation::trackId) };
 };
 
-struct CancelRun // the run dialog's Cancel (a Separation or a conversion)
+struct CancelRun // a Separation or a conversion
 {
     static constexpr std::string_view op = "cancel_run";
     bool operator== (const CancelRun&) const = default;
@@ -547,23 +537,23 @@ struct CancelRun // the run dialog's Cancel (a Separation or a conversion)
 };
 
 //==============================================================================
-// Song: Transpose (issue #209): one undo step, then renders that playback switches to once ready.
+// Song: Transpose (ADR 0009): one undo step, then renders that playback switches to once ready.
 
-struct SetTranspose // the Transpose fields (semitones and cents), on Return
+struct SetTranspose
 {
     static constexpr std::string_view op = "set_transpose";
     int semitones = 0;
-    std::optional<int> cents = std::nullopt; // the fine tune (issue #232); 0 when omitted
+    std::optional<int> cents = std::nullopt; // the fine tune; 0 when omitted
     bool operator== (const SetTranspose&) const = default;
     static constexpr auto fields = std::tuple { field ("semitones", &SetTranspose::semitones), field ("cents", &SetTranspose::cents) };
 };
 
 //==============================================================================
-// Song: Practice Speed (issue #212): rehearsal only, never an undo step nor saved; renders that
+// Song: Practice Speed (ADR 0009): rehearsal only, never an undo step nor saved; renders that
 // playback switches to once ready. While a Loop loops in Transcribe mode it is also that Loop's
-// Practice Speed, saved outside history (issue #230).
+// Practice Speed, saved outside history.
 
-struct SetPracticeSpeed // the Practice Speed fields, on Return, and H, - and =
+struct SetPracticeSpeed
 {
     static constexpr std::string_view op = "set_practice_speed";
     int speedPercent = 100;
@@ -572,10 +562,10 @@ struct SetPracticeSpeed // the Practice Speed fields, on Return, and H, - and =
 };
 
 //==============================================================================
-// Song: the Focus Track and the Transcribe Mix (issue #226, ADR 0010): Transcribe mode's listening
-// only, saved in the Song outside history, never an undo step.
+// Song: the Focus Track and the Transcribe Mix (ADR 0010): Transcribe mode's listening only, saved
+// in the Song outside history, never an undo step.
 
-struct SetFocusTrack // ◎ on a row of the Transcribe column; none: ◎ on the Focus Track again
+struct SetFocusTrack // none: no Focus Track
 {
     static constexpr std::string_view op = "set_focus_track";
     std::optional<song::Id> trackId;
@@ -583,7 +573,7 @@ struct SetFocusTrack // ◎ on a row of the Transcribe column; none: ◎ on the 
     static constexpr auto fields = std::tuple { field ("track_id", &SetFocusTrack::trackId) };
 };
 
-struct SetTranscribeMute // M on a row of the Transcribe column
+struct SetTranscribeMute
 {
     static constexpr std::string_view op = "set_transcribe_mute";
     song::Id trackId;
@@ -592,7 +582,7 @@ struct SetTranscribeMute // M on a row of the Transcribe column
     static constexpr auto fields = std::tuple { field ("track_id", &SetTranscribeMute::trackId), field ("mute", &SetTranscribeMute::mute) };
 };
 
-struct SetTranscribeSolo // S on a row of the Transcribe column
+struct SetTranscribeSolo
 {
     static constexpr std::string_view op = "set_transcribe_solo";
     song::Id trackId;
@@ -601,8 +591,8 @@ struct SetTranscribeSolo // S on a row of the Transcribe column
     static constexpr auto fields = std::tuple { field ("track_id", &SetTranscribeSolo::trackId), field ("solo", &SetTranscribeSolo::solo) };
 };
 
-// −1, 0, +1 or +2 under the Focus Track in the right column (issue #233): the Track's own octave
-// shift, heard only while it is the Focus Track in Transcribe mode.
+// The Track's own octave shift (ADR 0010), heard only while it is the Focus Track in Transcribe
+// mode.
 struct SetOctaveShift
 {
     static constexpr std::string_view op = "set_octave_shift";
@@ -612,9 +602,8 @@ struct SetOctaveShift
     static constexpr auto fields = std::tuple { field ("track_id", &SetOctaveShift::trackId), field ("octaves", &SetOctaveShift::octaves) };
 };
 
-// The FILTER row under the Focus Track in the right column (issue #234): the Track's own band
-// filter, on or off with its low and high cut in whole Hz, heard only while it is the Focus Track
-// in Transcribe mode.
+// The Track's own band filter (ADR 0010), on or off with its low and high cut in whole Hz, heard
+// only while it is the Focus Track in Transcribe mode.
 struct SetBandFilter
 {
     static constexpr std::string_view op = "set_band_filter";
@@ -630,17 +619,16 @@ struct SetBandFilter
 };
 
 //==============================================================================
-// Song: Markers (issue #227, ADR 0010). Moving, renaming and deleting one are plain edits
-// (intent::Edit); Record mode refuses all four (ui/Availability.h).
+// Song: Markers (ADR 0010). Moving, renaming and deleting one are plain edits (intent::Edit).
 
-struct AddMarker // K: "Marker N" at the playhead, one undo step; playback carries on
+struct AddMarker // "Marker N" at the playhead, one undo step
 {
     static constexpr std::string_view op = "add_marker";
     bool operator== (const AddMarker&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct SelectMarker // a click on a Marker (strip or list) seeks to it; none: a click on empty strip
+struct SelectMarker // none: no Marker selected
 {
     static constexpr std::string_view op = "select_marker";
     std::optional<song::Id> markerId;
@@ -649,13 +637,11 @@ struct SelectMarker // a click on a Marker (strip or list) seeks to it; none: a 
 };
 
 //==============================================================================
-// Song: Loops (issue #228, ADR 0010). Resizing, renaming and deleting one are plain edits
-// (intent::Edit); Record mode refuses making and editing them (ui/Availability.h). Selecting a Loop
-// depends on the mode: Transcribe activates it (looping on, the waveform zoomed to fit it, the
-// playhead to its start unless inside it), Edit selects it for editing, Record moves the record
-// point to its start.
+// Song: Loops (ADR 0010). Resizing, renaming and deleting one are plain edits (intent::Edit).
+// Selecting a Loop depends on the mode: Transcribe activates it, Edit selects it for editing,
+// Record moves the record point to its start.
 
-struct AddLoop // a drag on an empty part of the strip: "Loop N" over that range, one undo step
+struct AddLoop // "Loop N" over that range, one undo step
 {
     static constexpr std::string_view op = "add_loop";
     song::SampleCount start = 0;
@@ -664,28 +650,28 @@ struct AddLoop // a drag on an empty part of the strip: "Loop N" over that range
     static constexpr auto fields = std::tuple { field ("start", &AddLoop::start), field ("end", &AddLoop::end) };
 };
 
-struct MarkLoopStart // [: a pending Loop start at the playhead
+struct MarkLoopStart // a pending Loop start at the playhead
 {
     static constexpr std::string_view op = "mark_loop_start";
     bool operator== (const MarkLoopStart&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct MarkLoopEnd // ]: a Loop from the pending start to the playhead (add_loop)
+struct MarkLoopEnd // a Loop from the pending start to the playhead (add_loop)
 {
     static constexpr std::string_view op = "mark_loop_end";
     bool operator== (const MarkLoopEnd&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct CancelLoopStart // Esc while a Loop start is pending
+struct CancelLoopStart
 {
     static constexpr std::string_view op = "cancel_loop_start";
     bool operator== (const CancelLoopStart&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct SelectLoop // a click on a Loop (strip or card), or option-1..9; none: a click on empty strip
+struct SelectLoop // none: no Loop selected
 {
     static constexpr std::string_view op = "select_loop";
     std::optional<song::Id> loopId;
@@ -693,7 +679,7 @@ struct SelectLoop // a click on a Loop (strip or card), or option-1..9; none: a 
     static constexpr auto fields = std::tuple { field ("loop_id", &SelectLoop::loopId) };
 };
 
-struct SelectAdjacentLoop // option-left and option-right: the previous or next Loop in time order
+struct SelectAdjacentLoop // the previous or next Loop in time order
 {
     static constexpr std::string_view op = "select_adjacent_loop";
     Direction direction = Direction::forward;
@@ -701,7 +687,7 @@ struct SelectAdjacentLoop // option-left and option-right: the previous or next 
     static constexpr auto fields = std::tuple { enumField ("direction", &SelectAdjacentLoop::direction, core::EnumNames<Direction> { directionNames }) };
 };
 
-struct SetLooping // L: Transcribe mode loops the active Loop, or plays straight on
+struct SetLooping
 {
     static constexpr std::string_view op = "set_looping";
     bool looping = false;
@@ -720,7 +706,7 @@ struct SetPreRoll
     static constexpr auto fields = std::tuple { enumField ("pre_roll", &SetPreRoll::preRoll, core::EnumNames<song::PreRoll> { preRollNames }) };
 };
 
-struct SetCameraArmed // arming asks for camera access first (the system's prompt)
+struct SetCameraArmed // arming asks for camera access first
 {
     static constexpr std::string_view op = "set_camera_armed";
     bool armed = true;
@@ -739,14 +725,14 @@ struct SetCameraDevice
 //==============================================================================
 // Song: Clips by selection and Take Lanes; the handler resolves the target.
 
-struct SplitSelectedClip // S, Split: at the playhead, then the right half is selected
+struct SplitSelectedClip // at the playhead, then the right half is selected
 {
     static constexpr std::string_view op = "split_selected_clip";
     bool operator== (const SplitSelectedClip&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct DeleteSelection // backspace, Delete: the selected Video Take, else the selected Clip
+struct DeleteSelection // the selected Video Take, else the selected Clip
 {
     static constexpr std::string_view op = "delete_selection";
     bool operator== (const DeleteSelection&) const = default;
@@ -789,7 +775,7 @@ struct AddInsert // "+ Insert", after picking an AU effect
                                                 field ("manufacturer", &AddInsert::manufacturer) };
 };
 
-struct OpenInsertEditor // a chip click
+struct OpenInsertEditor
 {
     static constexpr std::string_view op = "open_insert_editor";
     song::Id slotId;
@@ -806,10 +792,10 @@ struct ClosePluginWindow // captures the plugin's state into song.json, outside 
 };
 
 //==============================================================================
-// Song: Export. The form's choices are stored in the Song, outside history (issue #201); Export
-// starts what the form says.
+// Song: Export. The form's choices are stored in the Song, outside history; Export starts what the
+// form says.
 
-struct ShowExport // Export... in the top bar or the File menu (command-E) opens the sheet; Esc and Cancel close it
+struct ShowExport
 {
     static constexpr std::string_view op = "show_export";
     bool shown = true;
@@ -817,7 +803,7 @@ struct ShowExport // Export... in the top bar or the File menu (command-E) opens
     static constexpr auto fields = std::tuple { field ("shown", &ShowExport::shown) };
 };
 
-struct SetExportFormat // stored in the Song, outside history
+struct SetExportFormat
 {
     static constexpr std::string_view op = "set_export_format";
     exporting::ExportFormat format = exporting::ExportFormat::wav;
@@ -825,18 +811,18 @@ struct SetExportFormat // stored in the Song, outside history
     static constexpr auto fields = std::tuple { enumField ("format", &SetExportFormat::format, core::EnumNames<exporting::ExportFormat> { song::exportFormatNames }) };
 };
 
-struct SetExportLength // stored in the Song, outside history
+struct SetExportLength
 {
     static constexpr std::string_view op = "set_export_length";
     exporting::VideoLength length = exporting::VideoLength::trimToVideoTake; // an MP4's, without a Loop
-    // A Loop of the Song: every format writes exactly its range (issue #235); none: the whole Song.
+    // A Loop of the Song: every format writes exactly its range; none: the whole Song.
     std::optional<song::Id> loopId = std::nullopt;
     bool operator== (const SetExportLength&) const = default;
     static constexpr auto fields = std::tuple { enumField ("length", &SetExportLength::length, core::EnumNames<exporting::VideoLength> { song::videoLengthNames }),
                                                 field ("loop_id", &SetExportLength::loopId) };
 };
 
-struct SetExportDestination // Choose..., after the save dialog; stored in the Song, outside history; its folder must exist
+struct SetExportDestination // its folder must exist
 {
     static constexpr std::string_view op = "set_export_destination";
     core::AbsolutePath path;
@@ -844,7 +830,7 @@ struct SetExportDestination // Choose..., after the save dialog; stored in the S
     static constexpr auto fields = std::tuple { field ("path", &SetExportDestination::path) };
 };
 
-struct SetExportVideoTake // stored in the Song, outside history
+struct SetExportVideoTake
 {
     static constexpr std::string_view op = "set_export_video_take";
     song::Id videoTakeId;
@@ -865,14 +851,14 @@ struct Export
     static constexpr auto fields = std::tuple {};
 };
 
-struct CancelExport // the top bar's ✕ beside the export's progress, or File > Cancel Export (issue #202)
+struct CancelExport
 {
     static constexpr std::string_view op = "cancel_export";
     bool operator== (const CancelExport&) const = default;
     static constexpr auto fields = std::tuple {};
 };
 
-struct RevealExport // Reveal in Finder: the file the last export wrote
+struct RevealExport // the file the last export wrote
 {
     static constexpr std::string_view op = "reveal_export";
     bool operator== (const RevealExport&) const = default;
@@ -882,7 +868,7 @@ struct RevealExport // Reveal in Finder: the file the last export wrote
 //==============================================================================
 // Song: the view. Transient, never in the Song, but state the user changes and sees.
 
-struct SelectClip // a click on a Clip; none: a click on empty lane space
+struct SelectClip // none: no Clip selected
 {
     static constexpr std::string_view op = "select_clip";
     std::optional<song::Id> clipId;
@@ -890,7 +876,7 @@ struct SelectClip // a click on a Clip; none: a click on empty lane space
     static constexpr auto fields = std::tuple { field ("clip_id", &SelectClip::clipId) };
 };
 
-struct SelectVideoTake // a click on a Camera lane block
+struct SelectVideoTake
 {
     static constexpr std::string_view op = "select_video_take";
     std::optional<song::Id> videoTakeId;
@@ -898,7 +884,7 @@ struct SelectVideoTake // a click on a Camera lane block
     static constexpr auto fields = std::tuple { field ("video_take_id", &SelectVideoTake::videoTakeId) };
 };
 
-struct SetTimelineView // zoom, pinch and horizontal scroll; clamped as Timeline::setView clamps
+struct SetTimelineView // clamped as Timeline::setView clamps
 {
     static constexpr std::string_view op = "set_timeline_view";
     static constexpr bool runsPerFrame = true;
@@ -909,7 +895,7 @@ struct SetTimelineView // zoom, pinch and horizontal scroll; clamped as Timeline
                                                 field ("samples_per_pixel", &SetTimelineView::samplesPerPixel) };
 };
 
-struct SetTranscribeView // Transcribe mode's wheel, command-wheel, pinch and overview (issue #225); clamped as TranscribePage::setView clamps
+struct SetTranscribeView // clamped as TranscribePage::setView clamps
 {
     static constexpr std::string_view op = "set_transcribe_view";
     static constexpr bool runsPerFrame = true;
@@ -946,7 +932,7 @@ struct SetMixerVisible
     static constexpr auto fields = std::tuple { field ("visible", &SetMixerVisible::visible) };
 };
 
-struct SetMixerHeight // the divider drag
+struct SetMixerHeight
 {
     static constexpr std::string_view op = "set_mixer_height";
     static constexpr bool runsPerFrame = true;
@@ -963,7 +949,7 @@ struct SetPassesPanelOpen
     static constexpr auto fields = std::tuple { field ("open", &SetPassesPanelOpen::open) };
 };
 
-struct ClearClipIndicator // a click on a Record row's clip indicator
+struct ClearClipIndicator
 {
     static constexpr std::string_view op = "clear_clip_indicator";
     song::Id trackId;
@@ -1058,11 +1044,8 @@ struct KeyChord
     bool option = false;
 };
 
-// What the window shows that a key's Intent depends on: I sets the Transcribe column to the
-// opposite of what it is, backspace deletes the delete target (ui::deleteTarget) when it is a
-// Marker or a Loop and runs delete_selection otherwise, L sets looping to the opposite of what it is, option-n
-// selects the n-th Loop in time order, Esc cancels a pending Loop start, and H, - and = set the
-// Practice Speed from the one wanted now (OpenSong::practiceSpeed).
+// What the window shows that a key's Intent depends on: toggles set the opposite of what shows,
+// and the Practice Speed keys step from the one wanted now (OpenSong::practiceSpeed).
 struct KeyContext
 {
     bool transcribeColumnVisible = true;

@@ -40,7 +40,7 @@ enum class Gesture
     startExport,
     startSeparation,
     setPracticeSpeed,
-    setTranscribeMix, // the Focus Track, Transcribe Mix mute and solo (issue #226)
+    setTranscribeMix, // the Focus Track, Transcribe Mix mute and solo
 };
 
 struct GestureRule
@@ -202,7 +202,7 @@ static_assert (std::size (songOpGestures) == core::operationNames<SongIntent>().
 static_assert (songOpGesturesNameEverySongOpOnce(), "songOpGestures must name each Song op exactly once");
 
 // The Song ops whose refusal is presented as its Notice; the others' controls already show they
-// are unavailable (issue #145).
+// are unavailable.
 constexpr std::array presentedSongOps { Record::op, RecordAgain::op, Export::op, StartSeparation::op };
 
 // What plays while Transposing is not the Song's Transpose: a Pass or an export would not match it.
@@ -212,8 +212,7 @@ constexpr std::array waitForTranspose { Record::op, RecordAgain::op, ShowExport:
 constexpr std::array refusedWhileTranscribing { MoveClip::op, TrimClipStart::op, TrimClipEnd::op, SetClipFadeIn::op, SetClipFadeOut::op,
                                                 SetClipGain::op, SplitSelectedClip::op, DeleteSelection::op, TakeLaneClick::op, Nudge::op };
 
-// What Record mode refuses: adding and editing Markers (issue #227) and Loops (issue #228); its
-// strip is read-only.
+// What Record mode refuses: adding and editing Markers and Loops; its strip is read-only.
 constexpr std::array refusedInRecordMode { AddMarker::op, MoveMarker::op, RenameMarker::op, DeleteMarker::op,
                                            AddLoop::op, MarkLoopStart::op, MarkLoopEnd::op, ResizeLoop::op, RenameLoop::op, DeleteLoop::op };
 

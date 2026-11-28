@@ -27,36 +27,21 @@
 #include <string>
 #include <vector>
 
-// Record mode (issues #27, #32, #35, issue #9 resolution, variant C), the performing view. Left: the
-// pre-roll picker (Off / 1 s / 2 s / 4 s), the camera arm and the camera picker over the camera
-// stage. The stage shows the camera's live feed (ui/CameraStage.h) while the camera is Armed and a
-// Pass runs or the transport is stopped (to frame the shot); otherwise it shows Video Take
-// playback (issue #36, ui/VideoScreen.h, stageShowsLiveFeed).
-// Right column: one row per Track (grip, name, A, M and S (issue #31), input picker, Monitoring), the
-// Import button, then the Passes list (heard status and ↺ Bring back; clicking a row jumps to the
-// Pass's start). Along the bottom: the Backing Track look-ahead strip and the whole-Song overview
-// (a click moves the playhead), with the read-only Loop/Marker strip on the overview's scale over
-// it (issue #227: clicking a Marker runs select_marker, which moves the record point there). Under each row's name: the Track's Insert Chain (issue #34,
-// ui/InsertChain.h: add, open, bypass, remove, drag to reorder); the Monitoring button counts
-// the chain's active Inserts. A right-click (or control-click) on a row asks for its Track's menu
-// (issue #114: Separate...). Along each row's bottom: the Track's horizontal volume fader and its dB
-// text (issue #130), the same volume as its Mixer fader and behaving exactly like it (MixFocus:
-// drags, detent, double-click, keyboard focus, arrow keys and their undo steps); dimmed and inert
-// while a Pass runs. Dragging a row's grip reorders the Tracks (issue #138, ui/TrackDrag.h); a drop
-// that changes the order is move_track, and no grip drags while a Pass runs.
-// Under the fader, a level meter on the fader's scale (issue #131): an Armed
-// Track's raw input (MeterPeaks::inputs, before its Insert Chain and fader, so the fader does not
-// move it), any other Track's post-fader output (as its Mixer meter); arming or disarming switches
-// it. At the meter's right end the clip indicator (ClipIndicator).
+// Record mode, the performing view: the stage (camera feed or Video Take playback,
+// stageShowsLiveFeed) with its pickers, one row per Track, the Passes list, the Backing Track
+// look-ahead strip and the whole-Song overview (ui/Layout.h recordPageLayout). A row's fader is the
+// same volume as its Mixer fader and behaves exactly like it (MixFocus). A row's meter shows an
+// Armed Track's raw input (before its Insert Chain and fader, so the fader does not move it), any
+// other Track's post-fader output.
 // Thin: it shows state, and every gesture that changes state is an Intent reported through
 // onIntent (ADR 0008). Its other hooks ask the user first and run an Intent with the answer:
 // Import... (import_files), a row's menu (start_separation) and "+ Insert" (add_insert). The strip,
 // overview and Passes rows are computed by ui/RecordView.h and ui/TakeLanes.h.
 namespace overdub::ui
 {
-// A Record row's clip indicator (issue #131): an Armed Track's input peak at or over clipPeak
-// (ui/MixerGeometry.h) lights it, and it stays lit until clicked (onClick: clear_clip_indicator) or
-// until the next Pass starts. Transient UI state, never in the Song.
+// A Record row's clip indicator: an Armed Track's input peak at or over clipPeak
+// (ui/MixerGeometry.h) lights it, and it stays lit until clicked or until the next Pass starts.
+// Transient UI state, never in the Song.
 class ClipIndicator final : public juce::Component
 {
 public:
@@ -99,7 +84,7 @@ struct RecordPageState
     bool canChangeMix = true;     // the volume faders; false while a Pass runs
 };
 
-// The camera arm and picker over the stage (issue #35).
+// The camera arm and picker over the stage.
 struct CameraControlsState
 {
     bool armed = false;
@@ -116,8 +101,8 @@ CameraControlsState cameraControlsStateFor (const song::Song& song, const std::v
 // The stage's line when it shows no feed.
 std::string cameraStageMessage (bool armed);
 
-// Whether the Record stage shows the camera's live feed (true) or Video Take playback (false,
-// issue #36): the feed while the camera is Armed and a Pass runs or the transport is stopped.
+// Whether the Record stage shows the camera's live feed (true) or Video Take playback (false): the
+// feed while the camera is Armed and a Pass runs or the transport is stopped.
 bool stageShowsLiveFeed (bool cameraArmed, bool passRunning, bool playing);
 
 // The pre-roll picker's items in order, and the item for a setting.
@@ -215,7 +200,7 @@ public:
 
     // Where the page's Intents go (MainComponent::run).
     IntentSink onIntent;
-    // A row's menu was asked for (issue #114): the window shows it, and its pick runs an Intent.
+    // A row's menu was asked for: the window shows it, and its pick runs an Intent.
     std::function<void (const song::Id&)> onTrackMenu;
     // Import...: the window asks for the files, then runs import_files.
     std::function<void()> onImport;

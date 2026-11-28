@@ -8,8 +8,7 @@
 
 // A Track's source node in the graph: plays its Clip schedule at the position the graph's play
 // head reports (time in samples = render position), and silence while the transport is stopped.
-// An Armed Track also adds its live input channels while Monitoring is on (plain Monitoring,
-// issue #26), transport running or not: a mono input feeds both channels, a stereo input L and R.
+// An Armed Track also adds its live input channels while Monitoring is on.
 namespace overdub::engine
 {
 class TrackPlayer final : public PlainProcessor

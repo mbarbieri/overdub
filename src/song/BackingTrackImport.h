@@ -10,7 +10,7 @@
 #include <set>
 #include <string>
 
-// Backing Track media in the package (ADR 0004, issue #14 amendment):
+// Backing Track media in the package (ADR 0004 amendment):
 //   backing/<id>.orig.<ext>   the imported file, copied untouched (backing/<id>.orig when the
 //                             file has no extension)
 //   backing/<id>.wav          derived: 32-bit float at the Song's rate, what playback reads
@@ -28,9 +28,9 @@ std::optional<juce::File> mediaFileFor (const juce::File& packageRoot, const Son
 
 // Decodes `source` at `sampleRate` and writes a new Backing Track's files: the original copy, the
 // derived WAV (temp + rename) and its peaks. Returns the Backing Track to add to the Song. On an
-// Error no file is left behind. Errors: decodeAudioFile's, song.write_failed (step create_folder,
-// copy, open, write, fsync or rename), the hook's.
-// A failed peaks write is only logged (song.peaks_write_failed, warn): it is a cache.
+// Error no file is left behind. A failed peaks write is only logged: it is a cache.
+// Errors: decodeAudioFile's, song.write_failed (step create_folder, copy, open, write, fsync or
+// rename), the hook's.
 core::Expected<BackingTrack> writeBackingTrackFiles (const juce::File& packageRoot, const juce::File& source, int sampleRate, const BeforeRenameHook& beforeRename);
 
 // Deletes the files writeBackingTrackFiles wrote, when the Song change that adds them fails.
@@ -45,8 +45,7 @@ Song withImportedBackingTrack (Song song, const BackingTrack& backingTrack, cons
 std::string importStepLabel (const BackingTrack& backingTrack);
 
 // Open-time repair of every Backing Track of `song`: a missing derived file is rebuilt from the
-// original (song.backing_track_rebuilt, info). When it cannot be (both files missing, or the
-// original unreadable), the Backing Track is missing: logged as song.backing_track_missing (warn:
-// backing_track_id, path, cause) and its id returned. Its Clips play silence.
+// original. When it cannot be (both files missing, or the original unreadable), the Backing Track
+// is missing and its id returned. Its Clips play silence.
 std::set<Id> repairBackingTrackFiles (const juce::File& packageRoot, const Song& song, const BeforeRenameHook& beforeRename);
 } // namespace overdub::song

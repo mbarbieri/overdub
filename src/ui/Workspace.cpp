@@ -67,7 +67,7 @@ IntentResult Workspace::presented (core::Error error)
 }
 
 //==============================================================================
-// App Intents (issue #170)
+// App Intents
 
 namespace
 {
@@ -158,7 +158,7 @@ void Workspace::showSong (std::unique_ptr<song::SongPackage> package, const std:
 
 void Workspace::recordLastSong()
 {
-    // Only once the message loop is back, after the device has run the Song (issue #206).
+    // Only once the message loop is back, after the device has run the Song.
     if (! lastSongPending || song == nullptr)
         return;
     lastSongPending = false;
@@ -216,8 +216,8 @@ IntentResult Workspace::reopenLastSong()
     if (isOpenSong (package))
         return IntentDone {};
 
-    // Issue #207: a missing package (an unmounted drive) stays the Last Song and comes back by
-    // itself; one that fails to open is forgotten, so it stops failing on every launch.
+    // A missing package (an unmounted drive) stays the Last Song and comes back by itself; one that
+    // fails to open is forgotten, so it stops failing on every launch.
     const auto fields = core::Fields { { "path", package.getFullPathName().toStdString() }, { "name", package.getFileNameWithoutExtension().toStdString() } };
     if (! package.exists())
         return presented (core::Error { "ui.last_song_missing", "the Last Song is not where it was", fields });
@@ -377,8 +377,8 @@ void Workspace::tick (song::SongPackage::Clock::time_point now)
 
 void Workspace::answerSongRateChange()
 {
-    // The Song detached its audio when its rate changed (issue #160): the device is opened again
-    // at the new rate when it offers it, as when a Song opens.
+    // The Song detached its audio when its rate changed: the device is opened again at the new rate
+    // when it offers it, as when a Song opens.
     if (song == nullptr || ! nothingRunsButAnExport() || ! song->takeSampleRateChanged())
         return;
     core::logEvent (core::Level::info, "ui.audio_reopened", { { "change", "song_rate_changed" } });
@@ -406,7 +406,7 @@ void Workspace::answerDeviceChange()
 }
 
 //==============================================================================
-// Calibration (issue #39)
+// Calibration
 
 void Workspace::showLatencyNoticeIfUncalibrated()
 {

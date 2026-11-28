@@ -24,64 +24,23 @@
 #include <variant>
 #include <vector>
 
-// Edit mode's timeline (issue #28, issue #9 resolution, variant C): a ruler, the Camera lane
-// (issue #36: one block per Video Take, from its start to the end of its movie on the audio clock,
-// titled with its Pass; a Video Take whose movie cannot be read is a narrow block; its header's A
-// arms the camera, issue #198), and one lane
-// per Track with a compact header (its colour stripe, grip, name, Take Lanes toggle, A M S, ×). Clips are
-// drawn in their Track's colour (issue #137), in layer order with waveforms from
-// the peaks cache, a hatched strip marks where a Clip covers an older one, and the playhead
-// crosses every lane.
+// Edit mode's timeline: a ruler, the Camera lane, one lane per Track with a compact header, and
+// each unfolded Track's Take Lanes (ui/TakeLanes.h). Geometry is ui/TimelineGeometry.h; the gesture
+// handling is ui/TimelineGestures.cpp.
 //
-// Each Clip shows its fades (shaded, with a line from silence to full level), a fade handle at each
-// fade's inner end in its top row, and its gain as a dB tag in its top-right corner (issue #29).
+// Every gesture that changes state is reported as an Intent through onIntent (ADR 0008). The
+// Timeline changes what it shows only when the Intent's handler calls back (show, setView, ...);
+// gesture phases (a drag's preview, the pinch's pending levels, Esc) stay here. A drag is
+// previewed and reported once, on mouse up, as its plain edit (intentForDrag). The view and the
+// unfolded Take Lanes are transient UI state, never in the Song; the Selection is ui::SongView's.
 //
-// Gestures (thin over ui/TimelineGeometry.h): clicking a Clip selects it (select_clip), dragging its body moves
-// it, dragging an edge trims it, dragging a fade handle sets that fade, dragging the dB tag up or
-// down sets the gain; the drag is previewed and reported once, on mouse up, as its plain edit
-// (intentForDrag). Clicking a Video Take's block in the Camera lane selects it (issue #128; it
-// cannot be dragged). Clicking empty lane space clears the Selection; clicking or dragging in the
-// ruler moves the playhead. The scroll bars and the mouse wheel scroll, and a trackpad pinch zooms
-// around the pointer (issue #164, pinchZoomed). The view is transient UI state, never in the Song;
-// the Selection is ui::SongView's, shown here from TimelineState.
+// One gesture at a time: a Clip drag, a ruler drag (seek), a grip drag, or a file drag hovering.
+// While one is in progress the others do not start. A Clip drag carries on over a Song changed by
+// anything else: its edit, measured from the Clip at mouse down, previews on and commits to the
+// current Song; its Clip leaving the Song ends it.
 //
-// Every gesture that changes state is reported as an Intent through onIntent (ADR 0008), which
-// runs it: select_clip, select_video_take, seek, set_timeline_view, set_vertical_scroll,
-// set_take_lanes_unfolded, take_lane_click, move_track, import_files, set_armed, set_camera_armed, the Track
-// header's mute and solo, and a drag's plain edit. The Timeline changes what it shows only when
-// the Intent's handler calls back (show, setView, ...); gesture phases (a drag's preview,
-// the pinch's pending levels, Esc) stay here.
-//
-// Vertical scrolling (issue #127): when the Track rows are taller than the space under the Camera
-// lane, they scroll under the fixed ruler and Camera lane, with a vertical scroll bar at the right
-// (ui/Layout.h). A vertical wheel or swipe scrolls them, a horizontal one (or shift with the wheel)
-// scrolls time (wheelScroll). The view moves on its own only to reveal Tracks the Song did not
-// have before (an Import, a Drop, a Separation, an undone delete); the scroll is clamped whenever
-// the rows or the Timeline change size.
-//
-// Take Lanes (issue #30): a Track header with Takes shows a "▸ n Takes" toggle that unfolds one
-// thin lane per Take recorded on the Track, newest Pass first (ui/TakeLanes.h): the Take's
-// recorded span as a block, the spans where it is heard now filled in, and its heard status in
-// the lane's header. Clicking a lane at a point swaps the top Clip there to that Take, or brings
-// the whole Take back on top (laneEditAt), reported as take_lane_click, whose handler selects the
-// swapped or added Clip. Which Tracks are unfolded is transient UI state, like the view.
-//
-// Dropping files (issue #123): a drag holding at least one importable audio file (ui/FileDrop.h)
-// is accepted while canImportFiles says so, highlights the Timeline while it hovers, and on drop
-// reports the importable files as import_files. Where they are dropped does not matter.
-//
-// Reordering Tracks (issue #138, ui/TrackDrag.h): dragging a header's grip drags its Track, with
-// its unfolded Take Lanes, between the other Tracks (never above the Camera lane); a drop that
-// changes the order is reported as move_track. No grip drags while a Pass runs.
-//
-// One gesture at a time (issue #148): a Clip drag, a ruler drag (seek), a grip drag, or a file drag
-// hovering. While one is in progress the others do not start. Esc (cancelGesture) ends a Clip drag
-// (its preview dropped, no edit reported), a ruler drag (the playhead stays where it was sought)
-// or a grip drag (no drop); a file drag is the system's and carries on. A Pass starting ends a grip
-// drag, and so does its Track leaving the Song. A Clip drag carries on over a Song changed by
-// anything else (issue #157): its edit, measured from the Clip at mouse down, previews on and
-// commits to the current Song; its Clip leaving the Song ends it. The gesture handling is in
-// ui/TimelineGestures.cpp.
+// The view moves on its own only to reveal Tracks the Song did not have before; the vertical
+// scroll is clamped whenever the rows or the Timeline change size.
 namespace overdub::ui
 {
 struct TimelineState
@@ -93,11 +52,9 @@ struct TimelineState
     bool tracksDeletable = true; // false while a Pass, a Separation or an Export runs
     std::vector<video::VideoTakeSpan> videoTakes; // the Camera lane's blocks (video::videoTakeSpans)
     bool canArmCamera = true; // the Camera lane header's A: as Record mode's camera arm, and not refused
-    // The Selection (ui/Selection.h, issue #259), as the Song has it: a selected Clip or Video Take
-    // is drawn selected, a selected Marker or Loop on the Loop/Marker strip.
+    // The Selection (ui/Selection.h), as the Song has it.
     std::optional<Selection> selection;
-    // Whether the Loop/Marker strip edits Markers and Loops (issue #227), and the pending Loop start
-    // ([), issue #228.
+    // Whether the Loop/Marker strip edits Markers and Loops, and the pending Loop start.
     bool markersEditable = true;
     std::optional<song::SampleCount> pendingLoopStart;
 };
@@ -106,8 +63,7 @@ struct TimelineState
 // Track, "Missing" when the Song lacks its source.
 std::string clipName (const song::Song& song, const song::Clip& clip);
 
-// A Track lane's compact header: the grip (issue #138) and name, the Take Lanes toggle when it has
-// Takes, A, M and S (issue #31), and × to delete the Track (issue #124).
+// A Track lane's compact header (ui/Layout.h trackHeaderLayout).
 class TrackHeader final : public juce::Component
 {
 public:
@@ -157,10 +113,10 @@ public:
     const TimelineView& view() const { return timelineView; }
     // Shows the Song from this sample at this zoom (clamped to the limits).
     void setView (song::SampleCount firstSample, song::SampleCount samplesPerPixel);
-    // Follow (issue #266, ui/Follow.h): while playing, the lanes page to the playhead. A hand-made
-    // view change (set_timeline_view) calls viewSetByHand with the playhead now, which pauses Follow
-    // while the lanes don't show it; resumeFollow is the next play or a seek, and show resumes it
-    // once the lanes show the playhead again.
+    // Follow (ui/Follow.h): while playing, the lanes page to the playhead. A hand-made view change
+    // (set_timeline_view) calls viewSetByHand with the playhead now, which pauses Follow while the
+    // lanes don't show it; resumeFollow is the next play or a seek, and show resumes it once the lanes
+    // show the playhead again.
     void viewSetByHand (song::SampleCount playhead) { follow.viewSetByHand (timelineView.firstSample, followedFirstSample (playhead)); }
     void resumeFollow (FollowResume reason) { follow.resume (reason); }
     bool isFollowPaused() const { return follow.isPaused(); }
@@ -208,8 +164,7 @@ public:
     // The grip drag in progress, if any (inactive otherwise); valid until the gesture changes.
     const TrackDrag& trackDrag() const;
     // Ends the Clip drag, ruler drag or grip drag in progress, reporting nothing more, and returns
-    // whether there was one. A file drag hovering is left alone. reason is logged ("escape",
-    // "pass_running", "track_removed").
+    // whether there was one. A file drag hovering is left alone. reason is logged.
     bool cancelGesture (std::string_view reason);
     // Each Track's row (its lane and unfolded Take Lanes) as a vertical span in this Component's
     // coordinates, in Song order.
@@ -235,7 +190,7 @@ public:
     juce::TextButton cameraArmButton { "A" };
     juce::ScrollBar scrollBar { false };
     juce::ScrollBar verticalScrollBar { true }; // shown only when the Track rows overflow
-    MarkerStrip markerStrip; // above the ruler, at the timeline's view (issue #227)
+    MarkerStrip markerStrip; // above the ruler, at the timeline's view
 
 private:
     struct ClipDragGesture

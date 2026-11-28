@@ -7,9 +7,9 @@
 
 #include <memory>
 
-// The File menu's Song operations behind the native dialogs (issue #27): what a chosen path
-// means, and New Song, Open and Duplicate on it. MainWindow runs the dialogs; these run the rest,
-// so the Notice and Alert paths are tested without a dialog.
+// The File menu's Song operations behind the native dialogs: what a chosen path means, and New
+// Song, Open and Duplicate on it. MainWindow runs the dialogs; these run the rest, so the Notice
+// and Alert paths are tested without a dialog.
 namespace overdub::ui
 {
 // The Song rate when no device reports one (ADR 0004: the rate is fixed from the device at creation).
