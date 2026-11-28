@@ -73,6 +73,7 @@ public:
     // Plays at the heard Loop's Practice Speed; nothing while no Loop is heard.
     void hearLoopPracticeSpeed (const song::Song& song, bool practiceSpeedMayChange);
     int practiceSpeed() const { return practiceTarget; }
+    bool isAtPracticeSpeed() const { return practiceTarget != song::normalPracticeSpeed; }
 
     // Playback is not at the Song's Transpose yet, or renders for it are being made.
     bool isTransposing (const song::Song& song) const;

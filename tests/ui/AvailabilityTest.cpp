@@ -221,6 +221,24 @@ TEST_CASE ("while Transposing only record, record_again, show_export and export 
     CHECK_FALSE (refusalOf ("set_transpose", Running { .song = ActivityKind::idle, .transposing = true }).has_value());
 }
 
+TEST_CASE ("while Practice Speed is not 100% only record and record_again are refused, presented, with the reason to set it back", "[ui][availability][practice_speed]")
+{
+    const Running atPracticeSpeed { .song = ActivityKind::idle, .atPracticeSpeed = true };
+    auto codes = refusedCodes (atPracticeSpeed);
+    codes.erase ("cancel_export");
+    CHECK (codes == std::map<std::string, std::string> { { "record", "ui.at_practice_speed" }, { "record_again", "ui.at_practice_speed" } });
+    const auto refused = refusalOf ("record", atPracticeSpeed);
+    REQUIRE (refused.has_value());
+    CHECK (refused->presented);
+    CHECK (refused->error.fields.at ("op") == "record");
+    CHECK (unavailableReason ("ui.at_practice_speed") == "Set Practice Speed to 100% to record");
+    // Export plays at 100% whatever the Practice Speed, so it is never refused for it.
+    CHECK_FALSE (refusalOf ("export", atPracticeSpeed).has_value());
+    CHECK_FALSE (refusalOf ("show_export", atPracticeSpeed).has_value());
+    // With no Song open the handler answers ui.no_song_open instead.
+    CHECK_FALSE (refusalOf ("record", Running { .atPracticeSpeed = true }).has_value());
+}
+
 TEST_CASE ("set_practice_speed is refused while a Pass, a Separation or a conversion runs, and allowed during an export", "[ui][availability][practice_speed]")
 {
     CHECK (refusalOf ("set_practice_speed", Running { .song = ActivityKind::pass })->error.code == "ui.stop_recording_first");

@@ -225,6 +225,7 @@ Running MainComponent::running() const
         .calibrating = calibrationRunning != nullptr && calibrationRunning(),
         .songHasNoPass = songContent != nullptr && songContent->currentSong().song().passes.empty(),
         .transposing = songContent != nullptr && songContent->currentSong().isTransposing(),
+        .atPracticeSpeed = songContent != nullptr && songContent->currentSong().listening().isAtPracticeSpeed(),
         .transcribing = currentMode == Mode::transcribe,
         .recordMode = currentMode == Mode::record,
     };

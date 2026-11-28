@@ -867,11 +867,11 @@ void SongView::refresh (TopBarState& state)
     if (mode == Mode::edit)
     {
         recordPage.showCamera (cameraControls, nullptr);
-        editPage.showVideoPreview (song.settings.cameraArmed, previewLayer, cameraMessage, playback);
+        editPage.showVideoPreview (song.settings.cameraArmed, previewLayer, cameraMessage, playback, state.practiceSpeed);
     }
     else
     {
-        editPage.showVideoPreview (song.settings.cameraArmed, nullptr, cameraMessage, playback);
+        editPage.showVideoPreview (song.settings.cameraArmed, nullptr, cameraMessage, playback, state.practiceSpeed);
         recordPage.showCamera (cameraControls, mode == Mode::record ? previewLayer : nullptr);
     }
     recordPage.showStagePlayback (playback);
@@ -916,6 +916,7 @@ void SongView::refresh (TopBarState& state)
         .loops = song.loops,
         .request = request,
         .replacesExisting = exportSheetShown && request.destination.existsAsFile(),
+        .atPracticeSpeed = openSong.listening().isAtPracticeSpeed(),
         .exportRefusal = codeOf (window.refusalOf (intent::Export::op)),
     });
     syncPluginWindows();

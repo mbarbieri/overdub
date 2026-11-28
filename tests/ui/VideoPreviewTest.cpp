@@ -289,3 +289,46 @@ TEST_CASE ("which the Record stage shows follows the camera arm, the Pass and th
     CHECK (stageShowsLiveFeed (true, true, true));
     CHECK_FALSE (stageShowsLiveFeed (true, false, true));
 }
+
+TEST_CASE ("while Practice Speed is not 100% the Video Preview pauses with a note, and resumes at 100%", "[ui][video][preview][practice_speed]")
+{
+    VideoWindowFixture f;
+    f.toEditMode();
+    f.armCamera (true);
+    f.openSong->seek (2 * rate);
+    f.runBlocks (1);
+    REQUIRE (pressKey (*f.window, juce::KeyPress::spaceKey));
+    f.runBlocks (1);
+    REQUIRE (f.preview().showsPlayback());
+    CHECK_FALSE (f.preview().isPaused());
+
+    REQUIRE (f.window->run (SongIntent { intent::SetPracticeSpeed { 80 } }, Origin::control).has_value());
+    REQUIRE (isShown (f.preview()));
+    CHECK (f.preview().isPaused());
+    CHECK (f.preview().pausedNote() == "Video paused at 80% Practice Speed");
+    CHECK_FALSE (isShown (f.preview().playback));
+    CHECK_FALSE (isShown (f.preview().camera));
+    // No frame reaches it while paused.
+    const auto framesBefore = f.preview().playback.framesDisplayed();
+    f.runBlocks (20);
+    f.window->refreshVideo (f.device.hostTimeNs);
+    CHECK (f.preview().playback.framesDisplayed() == framesBefore);
+
+    // Stopped too: neither the camera nor playback shows.
+    REQUIRE (pressKey (*f.window, juce::KeyPress::spaceKey));
+    f.runBlocks (1);
+    CHECK (f.preview().isPaused());
+    CHECK_FALSE (isShown (f.preview().camera));
+
+    REQUIRE (f.window->run (SongIntent { intent::SetPracticeSpeed { 100 } }, Origin::control).has_value());
+    CHECK_FALSE (f.preview().isPaused());
+    CHECK (f.preview().pausedNote().isEmpty());
+    CHECK (isShown (f.preview().camera));
+    REQUIRE (pressKey (*f.window, juce::KeyPress::spaceKey));
+    f.runBlocks (1);
+    REQUIRE (f.preview().showsPlayback());
+    f.window->refreshVideo (f.device.hostTimeNs);
+    CHECK (f.preview().playback.framesDisplayed() > framesBefore);
+    REQUIRE (pressKey (*f.window, juce::KeyPress::spaceKey));
+    f.runBlocks (1);
+}

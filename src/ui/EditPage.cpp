@@ -352,9 +352,9 @@ void EditPage::showToolbar()
     toolbar.show (state, mixerVisible);
 }
 
-void EditPage::showVideoPreview (bool armed, void* previewLayer, const juce::String& message, bool playback)
+void EditPage::showVideoPreview (bool armed, void* previewLayer, const juce::String& message, bool playback, int practiceSpeedPercent)
 {
-    videoPreview.show (previewLayer, message, playback);
+    videoPreview.show (previewLayer, message, playback, practiceSpeedPercent);
     if (armed == cameraArmed)
         return;
     cameraArmed = armed;

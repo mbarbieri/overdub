@@ -96,6 +96,7 @@ target_sources(overdub_tests PRIVATE
     ui/EditPageTest.cpp
     ui/ExportMp4SheetTest.cpp
     ui/ExportChoicesTest.cpp
+    ui/ExportPracticeSpeedTest.cpp
     ui/ExportLoopTest.cpp
     ui/ExportSheetTest.cpp
     ui/CancelExportTest.cpp

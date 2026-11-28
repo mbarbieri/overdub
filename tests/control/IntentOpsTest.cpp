@@ -425,6 +425,24 @@ TEST_CASE ("record and export over the socket while Transposing are refused with
     CHECK_FALSE (socket.f.openSong->isExporting());
 }
 
+TEST_CASE ("record over the socket at a Practice Speed other than 100% is refused with ui.at_practice_speed, and may run again at 100%", "[control][intent_ops][practice_speed]")
+{
+    SocketToWindow socket;
+    REQUIRE (socket.request (R"({"id": 1, "op": "set_practice_speed", "speed_percent": 80})").at ("ok") == true);
+
+    const auto refused = socket.request (R"({"id": 2, "op": "record"})");
+    CHECK (refused.at ("ok") == false);
+    CHECK (refused.at ("error").at ("code") == "ui.at_practice_speed");
+    CHECK (refused.at ("error").at ("fields").at ("op") == "record");
+    CHECK_FALSE (socket.f.openSong->isRecording());
+    CHECK (socket.f.window->topBar.recordButton.getTooltip() == "Set Practice Speed to 100% to record");
+    CHECK_FALSE (socket.f.window->topBar.recordButton.isEnabled());
+
+    REQUIRE (socket.request (R"({"id": 3, "op": "set_practice_speed", "speed_percent": 100})").at ("ok") == true);
+    CHECK (socket.f.window->topBar.recordButton.getTooltip().isEmpty());
+    CHECK_FALSE (socket.f.window->refusalOf ("record").has_value());
+}
+
 TEST_CASE ("set_practice_speed takes a whole percent from 25 to 125, outside history, and any other value is an explicit Error", "[control][intent_ops][practice_speed]")
 {
     SocketToWindow socket;

@@ -29,6 +29,7 @@ struct ExportSheetState
     std::vector<song::Loop> loops;                // the Song's, in its order
     exporting::ExportRequest request;             // what Export writes (exportRequestFor)
     bool replacesExisting = false;                // a file is at request.destination
+    bool atPracticeSpeed = false; // Listening::isAtPracticeSpeed; Export ignores it (ADR 0009)
     // The code export is refused with now (ui/Availability.h), none when it may run: Export is
     // unavailable with unavailableReason as its tooltip.
     std::optional<std::string> exportRefusal;
@@ -80,6 +81,8 @@ juce::File exportDestinationFor (const song::Song& song, const juce::File& expor
 exporting::ExportRequest exportRequestFor (const song::Song& song, const std::vector<video::VideoTakeSpan>& videoTakes, const juce::File& destination);
 // "Replaces the existing Band Mix.wav".
 std::string replacesExistingText (const juce::File& destination);
+
+inline constexpr const char* practiceSpeedIgnoredText = "Practice Speed is ignored; Export plays at 100%";
 
 // The span bar: the exported range over the scale, the Video Take on top, black around it for a
 // full-song MP4.
@@ -137,6 +140,7 @@ public:
     juce::Label destinationHeading;
     juce::Label destinationLabel;
     juce::Label replacesLabel;
+    juce::Label practiceSpeedNote;
     juce::TextButton chooseButton { juce::String::fromUTF8 ("Choose\xe2\x80\xa6") };
     juce::TextButton cancelButton { "Cancel" };
     juce::TextButton exportButton { "Export" };
