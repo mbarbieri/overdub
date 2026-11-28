@@ -4,8 +4,8 @@
 
 #include <juce_core/juce_core.h>
 
-// What the main window remembers per Mac, not in any Song (issue #225): whether Transcribe mode's
-// right column shows. A per-machine JSON file beside the Last Song ({"version":1,
+// What the main window remembers per Mac, not in any Song: whether Transcribe mode's right column
+// shows. A per-machine JSON file beside the Last Song ({"version":1,
 // "transcribe_column_visible":true}); a missing file means the defaults.
 namespace overdub::ui
 {

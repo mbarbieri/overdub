@@ -2,9 +2,9 @@
 
 #include <string>
 
-// The Mixer's controls as pure mappings (issue #31, ADR 0005 UI amendment): fader position <-> dB,
-// a fader or pan drag -> its new value, the meters' scale and fall, and the strips' texts.
-// Positions are fractions of a control's travel: 0 = bottom (or hard left), 1 = top (hard right).
+// The Mixer's controls as pure mappings (ADR 0005 UI amendment): fader position <-> dB, a fader or
+// pan drag -> its new value, the meters' scale and fall, and the strips' texts. Positions are
+// fractions of a control's travel: 0 = bottom (or hard left), 1 = top (hard right).
 //
 // The detent: a drag that reaches 0 dB (fader) or C (pan) from either side holds at exactly that
 // value for detentPixels of further travel, then continues, so every value stays reachable. An
@@ -21,7 +21,7 @@ inline constexpr double faderUnityPosition = 0.75;
 // 30 ms poll).
 inline constexpr float meterFallPerPoll = 0.89f;
 // An Armed Track's input peak at or over this (linear, about -0.01 dBFS) lights its Record row's
-// clip indicator (issue #131).
+// clip indicator.
 inline constexpr float clipPeak = 0.999f;
 
 // Position (clamped to [0, 1]) -> dB in [song::minVolumeDb, song::maxVolumeDb].

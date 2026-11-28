@@ -7,8 +7,8 @@
 #include <functional>
 
 // The M and S toggle buttons a Track shows in the Record rows, the Edit headers and the Mixer
-// strips (issue #31): one look everywhere. Clicking one reports the opposite of what `isOn` says
-// now; the owner sets the toggle state from the Song.
+// strips: one look everywhere. Clicking one reports the opposite of what `isOn` says now; the owner
+// sets the toggle state from the Song.
 namespace overdub::ui
 {
 inline void setUpMuteSoloButtons (juce::TextButton& mute,

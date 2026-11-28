@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-// Video Take playback on the audio clock (ADR 0003, issue #36). Pure functions, no AVFoundation.
+// Video Take playback on the audio clock (ADR 0003). Pure functions, no AVFoundation.
 //
 // Playback pulls frames: on each display refresh the Song sample heard then is
 //     latest anchor's Song sample + (now - anchor host time + one refresh) * rate - output latency

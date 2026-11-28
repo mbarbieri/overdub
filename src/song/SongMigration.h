@@ -11,7 +11,7 @@
 #include <span>
 #include <string_view>
 
-// The formatVersion migration scaffold (issue #8, ADR 0004). One step function per version moves a
+// The formatVersion migration scaffold (ADR 0004). One step function per version moves a
 // raw song.json document from version v to v + 1; the package runs it over song.json and every
 // history snapshot. Steps work on JSON, not on the Song structs, because old documents do not fit
 // the current structs. Newer versions than this build knows are refused.
@@ -35,24 +35,23 @@ core::Expected<MigratedDocument> migrateDocument (nlohmann::json document, std::
 
 // This build's steps, one per formatVersion after 1; add one per new formatVersion and bump
 // songFormatVersion.
-//   1 -> 2 (issue #68): every Video Take gains "outputDevice": "" (unknown).
-//   2 -> 3 (issue #114): every Backing Track gains "separatedFrom": { "backingTrackId": "",
-//           "model": "" } (imported, not separated).
-//   3 -> 4 (issue #137): every Track gains a "colour": trackColourPalette[0], [1], ... in Song
-//           order, wrapping after the last (deterministic, no randomness).
-//   4 -> 5 (issue #201): the Song gains "exportFormat": "wav", "exportLength":
-//           "trim_to_video_take" and "exportDestination": "" (the export folder).
-//   5 -> 6 (issue #209): the Song gains "transpose": 0.
-//   6 -> 7 (issue #226): the Song gains "focusTrackId": null (no Focus Track), and every Track
+//   1 -> 2: every Video Take gains "outputDevice": "" (unknown).
+//   2 -> 3: every Backing Track gains "separatedFrom": { "backingTrackId": "", "model": "" }
+//           (imported, not separated).
+//   3 -> 4: every Track gains a "colour": trackColourPalette[0], [1], ... in Song order,
+//           wrapping after the last (deterministic, no randomness).
+//   4 -> 5: the Song gains "exportFormat": "wav", "exportLength": "trim_to_video_take" and
+//           "exportDestination": "" (the export folder).
+//   5 -> 6: the Song gains "transpose": 0.
+//   6 -> 7: the Song gains "focusTrackId": null (no Focus Track), and every Track
 //           "transcribeMute": false and "transcribeSolo": false (the Transcribe Mix).
-//   7 -> 8 (issue #227): the Song gains "markers": [] (no Markers).
-//   8 -> 9 (issue #228): the Song gains "loops": [] (no Loops), "activeLoopId": null and
-//           "looping": false.
-//   9 -> 10 (issue #230): every Loop gains "practiceSpeedPercent": 100.
-//   10 -> 11 (issue #232): the Song gains "transposeCents": 0.
-//   11 -> 12 (issue #233): every Track gains "octaveShift": 0.
-//   12 -> 13 (issue #234): every Track gains "bandFilter": {"on": false, "lowHz": 100, "highHz": 4000}.
-//   13 -> 14 (issue #235): the Song gains "exportLoopId": null (Export writes the whole Song).
+//   7 -> 8: the Song gains "markers": [] (no Markers).
+//   8 -> 9: the Song gains "loops": [] (no Loops), "activeLoopId": null and "looping": false.
+//   9 -> 10: every Loop gains "practiceSpeedPercent": 100.
+//   10 -> 11: the Song gains "transposeCents": 0.
+//   11 -> 12: every Track gains "octaveShift": 0.
+//   12 -> 13: every Track gains "bandFilter": {"on": false, "lowHz": 100, "highHz": 4000}.
+//   13 -> 14: the Song gains "exportLoopId": null (Export writes the whole Song).
 std::span<const MigrationStep> songMigrationSteps();
 
 // migrateDocument with songMigrationSteps().

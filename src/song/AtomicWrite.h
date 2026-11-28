@@ -56,6 +56,6 @@ core::Expected<nlohmann::json> readJsonFile (const juce::File& file);
 core::Error withFilePath (core::Error error, const juce::File& file);
 
 // Deletes every *.tmp file under `directory`, recursively. Returns how many were deleted. A file
-// that cannot be deleted is logged as song.temp_delete_failed (warn, path) and skipped.
+// that cannot be deleted is skipped.
 int deleteTempFiles (const juce::File& directory);
 } // namespace overdub::song

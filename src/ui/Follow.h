@@ -4,10 +4,10 @@
 #include "ui/Mode.h"
 #include "ui/TimelineGeometry.h"
 
-// Follow (issue #266, GLOSSARY): the view moving with the playhead while the Song plays. Edit's
-// Timeline pages and Transcribe's waveform scrolls; neither changes the zoom. The two functions are
-// pure: where Follow would put a page's view now. ui::Follow is a page's pause state over them, and
-// the one part that logs. ui::Timeline and ui::TranscribePage only call these.
+// Follow (GLOSSARY): the view moving with the playhead while the Song plays. Edit's Timeline pages
+// and Transcribe's waveform scrolls; neither changes the zoom. The two functions are pure: where
+// Follow would put a page's view now. ui::Follow is a page's pause state over them, and the one
+// part that logs. ui::Timeline and ui::TranscribePage only call these.
 namespace overdub::ui
 {
 // Edit pages the playhead to 1/editFollowLeadParts of the lanes' width in; Transcribe holds it at
@@ -39,8 +39,7 @@ const char* followResumeName (FollowResume reason);
 
 // A page's Follow. A hand-made view change pauses it when Follow would move the view from where it
 // was put; the next play, a seek, or Follow coming to leave the view where it is (the playhead back
-// in Edit's lanes, or at or before its fifth of Transcribe's waveform) resumes it. Each change is
-// logged once: ui.follow_paused {mode}, ui.follow_resumed {mode, reason}.
+// in Edit's lanes, or at or before its fifth of Transcribe's waveform) resumes it.
 class Follow
 {
 public:

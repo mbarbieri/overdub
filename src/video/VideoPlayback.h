@@ -12,14 +12,11 @@
 #include <set>
 #include <vector>
 
-// The open Song's Video Take playback (ADR 0003, issue #36): reads each Video Take's movie timing
+// The open Song's Video Take playback (ADR 0003): reads each Video Take's movie timing
 // once (media never changes), and for a heard Song sample chooses the frame (video/FrameSelection.h)
 // and decodes it with one FrameDecoder, kept for the Video Take shown last.
 //
-// Logs (video area): video.movie_unreadable (warn, once per Video Take: video_take_id, path,
-// reason), video.video_take_shown (debug, when the Video Take shown changes: video_take_id, or
-// null for none), video.frame_unavailable (warn, once per Video Take). A Video Take whose movie
-// could not be opened or decoded is not tried again: it shows black.
+// A Video Take whose movie could not be opened or decoded is not tried again: it shows black.
 //
 // Message thread only.
 namespace overdub::video

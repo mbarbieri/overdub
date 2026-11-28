@@ -14,17 +14,11 @@
 #include <string>
 #include <vector>
 
-// Edit mode's Mixer (issue #31, issue #9 resolution, variant C): under the timeline, one strip per
-// Track (name, pan, Insert Chain, fader with its meter, dB value, M and S) and the Master strip
-// (name, Insert Chain, fader, meter, value) at the right edge. Thin over ui/MixerGeometry.h and
-// song/MixEdits.h. Every gesture that changes state is an Intent reported through onIntent: the
-// controls' (MixFocus), M and S, and the Insert Chains' (issue #34, ui/InsertChain.h), whose
-// "+ Insert" is the one hook, onAddInsert (the window asks, then runs add_insert).
-//
-// The controls' behaviour (drag previews, undo steps, double-click, keyboard focus and the arrow
-// keys' bursts) is the Mixer's MixFocus (ui/MixFocus.h); the strips draw it and report gestures.
-// Drags stick at 0 dB and C for detentPixels (MixerGeometry.h). M and S report at once ("Mute
-// Guitar", "Solo Guitar").
+// Edit mode's Mixer: under the timeline, one strip per Track and the Master strip at the right
+// edge. Thin over ui/MixerGeometry.h and song/MixEdits.h. Every gesture that changes state is an
+// Intent reported through onIntent. The controls' behaviour (drag previews, undo steps,
+// double-click, keyboard focus and the arrow keys' bursts) is the Mixer's MixFocus
+// (ui/MixFocus.h); the strips draw it and report gestures.
 //
 // While a Pass runs (not editable) no control acts and nothing has focus; the meters still move.
 namespace overdub::ui

@@ -12,19 +12,10 @@
 #include <optional>
 #include <vector>
 
-// The Loop/Marker strip (issues #227, #228, ADR 0010): a thin strip above the ruler in every mode
-// that shows each Loop as a bar over its range (ui/LoopViews.h) and each Marker as a flag (a line
-// at its position and its name) over the bars, and the Markers list of Transcribe mode's left
-// column.
-//
-// Gestures, each an Intent through onIntent (ADR 0008): clicking a flag runs select_marker, which
-// seeks to it (and selects it outside Record mode); clicking a bar runs select_loop. While the strip
-// is editable (Transcribe and Edit), dragging a flag runs move_marker on release, dragging a bar's
-// edge runs resize_loop on release, double-clicking a flag or a bar opens the name field, whose
-// typed name runs rename_marker or rename_loop, dragging across the strip's empty space runs
-// add_loop over that range on release, and clicking it runs select_marker with none. Read-only
-// (Record mode), a drag changes nothing and there is no name field. A pending Loop start ([) shows
-// as a line. A row of the list runs select_marker.
+// The Loop/Marker strip (ADR 0010): a thin strip above the ruler in every mode that shows each Loop
+// as a bar over its range (ui/LoopViews.h) and each Marker as a flag over the bars, and the Markers
+// list of Transcribe mode's left column. Every gesture is an Intent through onIntent (ADR 0008).
+// Read-only (Record mode), a drag changes nothing and there is no name field.
 namespace overdub::ui
 {
 // The width of a flag beyond its name's: the line and the padding.
@@ -169,8 +160,8 @@ private:
     bool selected = false;
 };
 
-// Transcribe mode's left column (issue #227): "MARKERS" over one MarkerRow per Marker in time
-// order, or a hint while the Song has none.
+// Transcribe mode's left column: "MARKERS" over one MarkerRow per Marker in time order, or a hint
+// while the Song has none.
 class MarkerList final : public juce::Component
 {
 public:

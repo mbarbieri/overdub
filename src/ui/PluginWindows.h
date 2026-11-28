@@ -13,17 +13,14 @@
 #include <string>
 #include <vector>
 
-// Plugin editor windows (issue #34, ADR 0002): one floating, resizable DocumentWindow per Insert
-// Chain slot, titled "Guitar — AUDelay". Under the title bar a strip shows where the plugin runs
-// (plugin::hostingBadge, "AUv2 · out-of-process") and a bypass toggle; under it, the plugin's own
-// editor, or JUCE's generic editor when it has none. Parameters moved in an editor are outside
-// history: the InsertHost hears them and OpenSong schedules the song.json write.
+// Plugin editor windows (ADR 0002): one floating, resizable DocumentWindow per Insert Chain slot.
+// Parameters moved in an editor are outside history: the InsertHost hears them and OpenSong
+// schedules the song.json write.
 //
 // ADR 0002: AU editors arrive as remote views that open at a placeholder size and resize once
-// attached, so the window follows its editor's size (logs ui.plugin_editor_resized), and the
-// native title bar is set before the editor is attached (changing it later re-parents the
-// plugin's NSView). A window keeps its processor alive (shared) until it closes, so an editor
-// never outlives its plugin.
+// attached, so the window follows its editor's size, and the native title bar is set before the
+// editor is attached (changing it later re-parents the plugin's NSView). A window keeps its
+// processor alive (shared) until it closes, so an editor never outlives its plugin.
 //
 // Message thread only.
 namespace overdub::ui
@@ -113,10 +110,9 @@ public:
     void close (const song::Id& slotId);
     void closeAll();
 
-    // Updates every open window from its state (title, bypass, editable; the badge is kept from
-    // open); closes a window whose
-    // slot has no state (gone from the Song) or whose processor is no longer the slot's (null:
-    // not ready). `stateOf` and `processorOf` answer by slot id.
+    // Updates every open window from its state (title, bypass, editable; the badge is kept from open);
+    // closes a window whose slot has no state (gone from the Song) or whose processor is no longer the
+    // slot's (null: not ready). `stateOf` and `processorOf` answer by slot id.
     void sync (const std::function<std::optional<PluginWindowState> (const song::Id&)>& stateOf,
                const std::function<juce::AudioProcessor*(const song::Id&)>& processorOf);
 

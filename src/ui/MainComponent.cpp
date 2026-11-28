@@ -195,8 +195,8 @@ IntentResult MainComponent::run (const Intent& intent, Origin origin)
     if (! perFrame)
         core::logEvent (core::Level::debug, "ui.intent_run", { { "op", op }, { "origin", originName (origin) } });
     // Invariant: a pending arrow-key burst is its own undo step before what any Intent does, so an
-    // export, a copy or another Song change never misses it (issue #194). Per-frame Intents are
-    // gesture phases, not steps.
+    // export, a copy or another Song change never misses it. Per-frame Intents are gesture phases, not
+    // steps.
     if (! perFrame && songContent != nullptr)
         songContent->commitKeyBursts();
     auto result = dispatch (intent, op);
@@ -280,7 +280,7 @@ void MainComponent::showMode (Mode mode)
         core::logEvent (core::Level::debug, "ui.mode_changed", { { "mode", modeName (mode) } });
     }
     currentMode = mode;
-    // Transcribe mode hears the Transcribe Mix; Record and Edit the Song's own mix (issue #226).
+    // Transcribe mode hears the Transcribe Mix; Record and Edit the Song's own mix.
     if (songContent != nullptr)
         songContent->currentSong().setTranscribing (mode == Mode::transcribe);
     refresh();

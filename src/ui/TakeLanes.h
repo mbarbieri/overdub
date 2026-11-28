@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 
-// Take Lanes and the Passes list (issue #30, ADR 0004 amendment for issue #15), pure and without
-// JUCE: what each lane under a Track shows, what a click on a lane does to the Song, and the rows
-// of Edit's "Passes" menu. The Timeline and the Passes panel only call these.
+// Take Lanes and the Passes list (ADR 0004 amendment), pure and without JUCE: what each lane under
+// a Track shows, what a click on a lane does to the Song, and the rows of Edit's "Passes" menu.
+// The Timeline and the Passes panel only call these.
 namespace overdub::ui
 {
 // One Take Lane: a Take recorded on the Track, its recorded span drawn as a block, the spans where

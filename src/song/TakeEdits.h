@@ -9,10 +9,10 @@
 #include <string_view>
 #include <vector>
 
-// Alternate Takes (issue #30, ADR 0004 amendment for issue #15) as pure functions over the Song:
-// which Takes a Track's Take Lanes list, where each Take is heard, a Pass's heard status, Swap
-// (the Clip plays another Take), and bringing a Take or a whole Pass back on top. Each operation
-// returns the changed Song; the caller makes it one undo step with its label (SongPackage::edit).
+// Alternate Takes (ADR 0004 amendment) as pure functions over the Song: which Takes a Track's Take
+// Lanes list, where each Take is heard, a Pass's heard status, Swap (the Clip plays another Take),
+// and bringing a Take or a whole Pass back on top. Each operation returns the changed Song; the
+// caller makes it one undo step with its label (SongPackage::edit).
 //
 // A Take's audio is its recorded span: the Song samples its Clip covered when the Pass ended,
 // from the Pass start (or the Take's origin, if later) to the Take's end (capture/PassRecorder.h).

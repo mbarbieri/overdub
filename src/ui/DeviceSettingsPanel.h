@@ -8,13 +8,9 @@
 #include <string>
 #include <vector>
 
-// The settings window's audio device picker (issue #27): input device, output device, sample
-// rate and buffer size. The choice is per machine (engine/DeviceSettings.h), never in the Song.
-// Apply hands the picked settings to the app, which saves them and reopens the device.
-//
-// The rate and buffer size pickers list what the picked devices offer (issue #159): choosing
-// another input or output asks offerForDevices and lists its answer, keeping the picked rate and
-// buffer size when offered and the nearest offered value otherwise.
+// The settings window's audio device picker. The choice is per machine (engine/DeviceSettings.h),
+// never in the Song. Apply hands the picked settings to the app, which saves them and reopens the
+// device. The rate and buffer size pickers list what the picked devices offer (offerForDevices).
 namespace overdub::ui
 {
 // The sample rates and buffer sizes a pair of devices offers: with different input and output

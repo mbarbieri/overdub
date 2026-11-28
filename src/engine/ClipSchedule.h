@@ -12,8 +12,8 @@
 // one sounds, so the schedule is a sorted list of non-overlapping segments, each read from one
 // source through its Clip's envelope. Built off the audio thread; rendered on it without allocating.
 //
-// The Clip envelope (issue #29; the one fade curve in v1, linear in amplitude), for sample k of a
-// Clip of length L: gain = 10^(gainDb / 20), times k / fadeIn while k < fadeIn, times
+// The Clip envelope (the one fade curve in v1, linear in amplitude), for sample k of a Clip of
+// length L: gain = 10^(gainDb / 20), times k / fadeIn while k < fadeIn, times
 // (L - 1 - k) / fadeOut while L - 1 - k < fadeOut. A fade starts or ends at exactly 0.
 namespace overdub::engine
 {

@@ -13,9 +13,8 @@
 #include <stop_token>
 #include <thread>
 
-// Converting a Song to another sample rate (issue #160, ADR 0004 amendment): offline, as one undo
-// step "Convert to <rate> Hz". The Song's rate is fixed during playback and recording; this is the
-// only way it changes.
+// Converting a Song to another sample rate (ADR 0004 amendment): offline, as one undo step. The
+// Song's rate is fixed during playback and recording; this is the only way it changes.
 //
 // Every Take and Backing Track gets new media under a new id, so undo and redo only swap the Song:
 // the old files stay in the package (media is never deleted by undo) and every cache keyed by media
@@ -67,11 +66,8 @@ void deleteConvertedMedia (const juce::File& packageRoot, const ConvertedMedia& 
 
 // One conversion, driven from a timer like a Separation: start() checks the rate and starts
 // convertMediaFiles on a worker thread with a copy of the Song; advance() (message thread), once it
-// is done, applies it as one undo step (SongPackage::applySampleRateConversion). Logs
-// song.sample_rate_conversion_started (info: from_rate, to_rate, files) and
-// song.sample_rate_converted (info: from_rate, to_rate, files, duration_ms). cancel() stops the
-// worker after the file it is on, deletes what it wrote and logs song.sample_rate_conversion_cancelled
-// (info: from_rate, to_rate, files_done, files, duration_ms). Destroying a running run cancels it.
+// is done, applies it as one undo step (SongPackage::applySampleRateConversion). cancel() stops the
+// worker after the file it is on and deletes what it wrote. Destroying a running run cancels it.
 // The Song must not change while it runs (the caller locks it). The package must outlive the run.
 class SampleRateConversionRun
 {

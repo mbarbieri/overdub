@@ -111,7 +111,7 @@ MainWindow::MainWindow (const juce::String& name,
     setResizeLimits (ui::minimumWindowWidth, ui::minimumWindowHeight, 10000, 10000);
     centreWithSize (1200, 800);
 
-    // A scripted launch (its socket moved) never touches the user's Last Song (issue #206).
+    // A scripted launch (its socket moved) never touches the user's Last Song.
     auto files = ui::WorkspaceFiles::defaults();
     files.lastSong = ui::lastSongFileFor (std::getenv ("OVERDUB_LAST_SONG_FILE"), controlConfig.enabled && ! controlConfig.privateFolder);
     content.useWindowSettingsFile (ui::windowSettingsFileFor (std::getenv ("OVERDUB_WINDOW_SETTINGS_FILE"), controlConfig.enabled && ! controlConfig.privateFolder));
@@ -137,7 +137,7 @@ MainWindow::MainWindow (const juce::String& name,
 
     setVisible (true);
     content.grabKeyboardFocus();
-    // Holding Shift at launch skips the Last Song, as macOS apps skip restoring windows (issue #208).
+    // Holding Shift at launch skips the Last Song, as macOS apps skip restoring windows.
     ui::reopenLastSongAtLaunch (content, juce::ModifierKeys::getCurrentModifiersRealtime().isShiftDown());
     workspaceTick.startTimer (workspaceTickIntervalMs);
 
@@ -212,7 +212,7 @@ juce::PopupMenu MainWindow::getMenuForIndex (int topLevelMenuIndex, const juce::
 
 juce::PopupMenu MainWindow::convertSampleRateMenu()
 {
-    // The open device's rates (issue #160); the Song's own is ticked and disabled.
+    // The open device's rates; the Song's own is ticked and disabled.
     juce::PopupMenu rates;
     offeredMenuRates = workspace->liveAudio().deviceChoices().sampleRates;
     const auto* openSong = workspace->openSong();

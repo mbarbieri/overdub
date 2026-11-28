@@ -5,8 +5,8 @@
 #include <functional>
 #include <optional>
 
-// The simple pages and the notice line (issue #27): the page shown when no Song is open and the
-// Notice one-liner. (The Export sheet is ui/ExportSheet.h.)
+// The simple pages and the notice line: the page shown when no Song is open and the Notice
+// one-liner. (The Export sheet is ui/ExportSheet.h.)
 namespace overdub::ui
 {
 // Shown with no Song open: New Song and Open.
@@ -27,8 +27,8 @@ public:
 };
 
 // The Notice tier (ADR 0006): a non-modal one-liner that hides itself after `visibleFor`. A Notice
-// may offer one action (issue #160), a button at its right end: it then stays until the action is
-// clicked, another Notice replaces it or dismiss() is called.
+// with an action stays until the action is clicked, another Notice replaces it or dismiss() is
+// called.
 class NoticeLine final : public juce::Component, private juce::Timer
 {
 public:

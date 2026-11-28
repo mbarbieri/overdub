@@ -8,11 +8,9 @@
 #include <functional>
 #include <string>
 
-// The modal dialog of a long run on the open Song: a Separation (issues #114, #115) or a sample
-// rate conversion (issue #160). While one runs it covers the whole main window, dimming it and
-// taking every click, with a panel in the middle that says what runs, shows its progress and offers
-// Cancel (onCancel). The main window also refuses keys while it shows, so the user cannot edit, play
-// or record. Thin: it shows state only.
+// The modal dialog of a long run on the open Song: a Separation or a sample rate conversion. While
+// one runs it covers the whole main window, dimming it and taking every click; the main window also
+// refuses keys while it shows. Thin: it shows state only.
 namespace overdub::ui
 {
 // What the dialog says about a run.

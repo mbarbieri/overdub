@@ -4,10 +4,9 @@
 #include <atomic>
 #include <cstdint>
 
-// The Focus Track's band filter on the audio path (ADR 0010, issue #234): a second-order
-// Butterworth high-pass at the low cut followed by a second-order Butterworth low-pass at the high
-// cut (two RBJ-cookbook biquads per channel, Q = 1/sqrt 2, transposed direct form II in double).
-// Each cut is -3 dB at its frequency and falls 12 dB per octave beyond it.
+// The Focus Track's band filter on the audio path (ADR 0010): a second-order Butterworth high-pass
+// at the low cut followed by a second-order Butterworth low-pass at the high cut (two RBJ-cookbook
+// biquads per channel, Q = 1/sqrt 2, transposed direct form II in double).
 //
 // Threads: a non-audio thread writes the setting into a BandFilterControl (one atomic word, so the
 // audio thread never sees half of a change); the audio thread reads it each block, recomputes the

@@ -197,7 +197,7 @@ core::Expected<ExportResult> exportMovie (MixRender& render, const ExportRequest
 
     const auto sampleRate = render.sampleRate();
     const auto videoSpan = SampleRange { source.videoTake.startSample, video::videoTakeEnd (source.videoTake, *timing) };
-    // A Loop: its range, black wherever the Video Take does not cover it (issue #235).
+    // A Loop: its range, black wherever the Video Take does not cover it.
     const auto range = request.loop.has_value() ? request.loop->range : movieExportRange (request.videoLength, render.songEnd() > 0 ? render.totalSamples() : 0, videoSpan);
     if (range.length() <= 0)
         return std::unexpected (core::Error { "export.video_take_outside_song",

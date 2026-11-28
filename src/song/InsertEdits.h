@@ -6,10 +6,9 @@
 #include <cstddef>
 #include <string>
 
-// Insert Chain operations (issue #33) as pure functions. Each returns the changed Song; the caller
-// makes it one undo step with its label (SongPackage::edit). An empty trackId names the Master's
-// chain. Reordering and bypass come with the chain editor (issue #34); a bypassed slot keeps its
-// place, plugin and state, and the engine plays the chain as if it were not there.
+// Insert Chain operations as pure functions. Each returns the changed Song; the caller makes it one
+// undo step with its label (SongPackage::edit). An empty trackId names the Master's chain. A
+// bypassed slot keeps its place, plugin and state.
 // Errors: song.track_not_found (track_id), song.insert_not_found (slot_id).
 namespace overdub::song
 {

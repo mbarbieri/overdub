@@ -9,9 +9,8 @@
 #include <string>
 #include <vector>
 
-// Transpose (ADR 0009, issues #209, #232): the Song's lasting pitch shift of every Backing Track in
-// whole semitones plus a fine tune in whole cents, one undo step per change. Takes are never
-// transposed.
+// Transpose (ADR 0009): the Song's lasting pitch shift of every Backing Track in whole semitones
+// plus a fine tune in whole cents, one undo step per change. Takes are never transposed.
 //
 // Each Backing Track at a Transpose other than 0 plays a render of its derived WAV, made in one
 // pass from it with semitones and cents together (song/TransposeRender.h):

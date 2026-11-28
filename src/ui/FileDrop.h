@@ -4,8 +4,8 @@
 
 #include <vector>
 
-// Importing by dropping files on the Edit page's Timeline (issue #123): which dropped items are
-// audio files to import. The Import dialog offers the same extensions.
+// Importing by dropping files on the Edit page's Timeline: which dropped items are audio files to
+// import. The Import dialog offers the same extensions.
 namespace overdub::ui
 {
 // The Import dialog's file filter: "*.wav;*.aif;...".

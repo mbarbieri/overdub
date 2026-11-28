@@ -5,10 +5,10 @@
 #include <atomic>
 #include <memory>
 
-// A graph node for an Insert Chain plugin that lives longer than one render plan (issue #33): the
-// plugin host (plugin::InsertHost) owns and prepares the processor, and every plan built while it
-// is loaded puts it on its path through one of these nodes. Rebuilding a plan (every Song edit)
-// so never re-instantiates a plugin or loses its state.
+// A graph node for an Insert Chain plugin that lives longer than one render plan: the plugin host
+// (plugin::InsertHost) owns and prepares the processor, and every plan built while it is loaded
+// puts it on its path through one of these nodes, so rebuilding a plan never re-instantiates a
+// plugin or loses its state.
 //
 // Invariants:
 // - The node reports the processor's latency and tail as they were when the node was made; a
@@ -23,10 +23,11 @@
 // - Plans hold the processor through a shared_ptr, so the last owner may be a retired plan. The
 //   engine frees plans only off the audio thread (loadSong, housekeeping: the message thread in
 //   the app), which is where a plugin may then be destroyed.
-// - Crash (issue #40): once `crashed` reads true (set by the host when the plugin's hosting process
-//   died), the processor is never called again. The node passes its input through delayed by the
-//   latency it reported, so the plan's PDC still lines the chain up with every other path until a
-//   new plan leaves the slot out. The delay line is allocated here, never on the audio thread.
+// - Crash (ADR 0002 amendment): once `crashed` reads true (set by the host when the plugin's
+//   hosting process died), the processor is never called again. The node passes its input through
+//   delayed by the latency it reported, so the plan's PDC still lines the chain up with every other
+//   path until a new plan leaves the slot out. The delay line is allocated here, never on the audio
+//   thread.
 namespace overdub::engine
 {
 class SharedInsertNode final : public PlainProcessor

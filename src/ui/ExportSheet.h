@@ -14,20 +14,11 @@
 #include <string>
 #include <vector>
 
-// The Export sheet (issues #37, #38, #200, #201, after the prototype's Export form): a modal panel
-// over the whole main window, dimming it and taking every click, with the format (WAV, M4A, MP4),
-// for an MP4 the Video Take, the length (for WAV and M4A the Whole Song, for an MP4 trimmed to the
-// Video Take or the full song with black where there is no video, and for every format "Loop:
-// <name>" per Loop, issue #235; shown once there is a choice), the span bar previewing what is exported, where the file goes (and
-// "Replaces the existing <file name>" when a file is there), Cancel and Export. Export closes it:
-// the top bar shows the export's progress and a Notice its file.
+// The Export sheet: a modal panel over the whole main window, dimming it and taking every click.
 //
 // It shows the Song's stored choices (Song::export*) and keeps none of its own: show() sets the
-// whole form, and every gesture is an Intent reported through onIntent (ADR 0008):
-// set_export_format, set_export_length, set_export_video_take, export and show_export { false }
-// (Cancel). Choose... is the one hook, onChooseDestination: the window asks for a file, then runs
-// set_export_destination. While it shows, a stored destination whose folder is gone is replaced
-// by the export folder, and Export writes there (SongView::exportRequest).
+// whole form, and every gesture is an Intent reported through onIntent (ADR 0008). Choose... is the
+// one hook, onChooseDestination: the window asks for a file, then runs set_export_destination.
 namespace overdub::ui
 {
 struct ExportSheetState
@@ -79,7 +70,7 @@ std::string loopChoiceText (const song::Loop& loop);
 std::string videoTakeChoiceText (const video::VideoTakeSpan& videoTake, int sampleRate);
 // The stored choice when it is one of the Video Takes, else the first; none without Video Takes.
 std::optional<song::Id> defaultExportVideoTake (const std::vector<video::VideoTakeSpan>& videoTakes, const std::optional<song::Id>& stored);
-// Where the Song exports to (issue #201): its stored destination with the format's extension, or
+// Where the Song exports to: its stored destination with the format's extension, or
 // <exportFolder>/<songName>.<extension> when none is stored, and, with `fallBackWhenFolderGone`
 // (it asks the disk), when the stored destination's folder no longer exists.
 juce::File exportDestinationFor (const song::Song& song, const juce::File& exportFolder, const std::string& songName, bool fallBackWhenFolderGone);

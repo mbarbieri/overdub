@@ -40,7 +40,7 @@ OpenSong::~OpenSong()
 {
     for (const auto& error : detachAudio())
         core::logError (error);
-    // Closing the Song waits for a movie still completing (ADR 0003, issue #90 amendment).
+    // Closing the Song waits for a movie still completing (ADR 0003 amendment).
     if (auto* pass = std::get_if<PassActivity> (&activity))
         for (const auto& error : finishPass (pass->recorder->finish()))
             core::logError (error);

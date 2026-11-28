@@ -5,9 +5,9 @@
 #include <array>
 #include <string_view>
 
-// The File menu items that run one Song Intent as they are (issues #200, #202): the app's
-// MainWindow lists them, each enabled while its op may run (ui/Availability.h) and a Song is
-// open, and runs its Intent when picked; the gesture census fires each one the same way.
+// The File menu items that run one Song Intent as they are: the app's MainWindow lists them, each
+// enabled while its op may run (ui/Availability.h) and a Song is open, and runs its Intent when
+// picked; the gesture census fires each one the same way.
 namespace overdub::ui
 {
 struct SongMenuItem

@@ -9,10 +9,10 @@
 #include <string>
 #include <vector>
 
-// The Edit timeline's geometry and gestures (issues #28, #29, ADR 0005 UI amendment), pure and
-// without JUCE: Song sample <-> x, hit-testing a lane's Clips and their fade handles and gain tag,
-// a drag -> its plain edit (intent::Edit), and the waveform columns drawn from the peaks cache. The Timeline
-// Component only calls these.
+// The Edit timeline's geometry and gestures (ADR 0005 UI amendment), pure and without JUCE: Song
+// sample <-> x, hit-testing a lane's Clips and their fade handles and gain tag, a drag -> its plain
+// edit (intent::Edit), and the waveform columns drawn from the peaks cache. The Timeline Component
+// only calls these.
 //
 // Zoom is a whole number of samples per pixel (a power of two between the limits), so sample <-> x
 // is integer arithmetic: a drag of n pixels is exactly n * samplesPerPixel samples at every zoom.
@@ -49,10 +49,10 @@ int xForSample (const TimelineView& view, SampleCount sample);
 // The first sample of this pixel column.
 SampleCount sampleForX (const TimelineView& view, int x);
 
-// What a mouse wheel or trackpad movement scrolls (issue #127), in pixels: a vertical movement
-// scrolls the Track rows (positive: down the list), a horizontal one scrolls time (positive:
-// later); with shift a vertical wheel scrolls time instead. Each axis is independent, so a
-// diagonal swipe scrolls both. Deltas are JUCE's MouseWheelDetails (about 400 pixels per unit).
+// What a mouse wheel or trackpad movement scrolls, in pixels: a vertical movement scrolls the Track
+// rows (positive: down the list), a horizontal one scrolls time (positive: later); with shift a
+// vertical wheel scrolls time instead. Each axis is independent, so a diagonal swipe scrolls both.
+// Deltas are JUCE's MouseWheelDetails (about 400 pixels per unit).
 struct WheelScroll
 {
     int timePixels = 0;
@@ -65,12 +65,12 @@ WheelScroll wheelScroll (float deltaX, float deltaY, bool shift);
 TimelineView zoomedIn (TimelineView view);
 TimelineView zoomedOut (TimelineView view);
 
-// A trackpad pinch (issue #164) zooms by whole levels (a level halves or doubles the samples per
-// pixel) around anchorX: the sample under anchorX (or under laneX, left of it) stays there, and
-// firstSample never goes below 0. The pinch is counted in levels, log2 of JUCE's scale factor
-// (above 1: fingers spreading, zoom in), added to pendingLevels; each half level reached takes a
-// level, so pendingLevels stays within (-0.5, 0.5). At a limit it is reset to 0. The limits are
-// Edit's unless given (Transcribe mode's depend on its width, ui/TranscribeGeometry.h).
+// A trackpad pinch zooms by whole levels (a level halves or doubles the samples per pixel) around
+// anchorX: the sample under anchorX (or under laneX, left of it) stays there, and firstSample never
+// goes below 0. The pinch is counted in levels, log2 of JUCE's scale factor (above 1: fingers
+// spreading, zoom in), added to pendingLevels; each half level reached takes a level, so
+// pendingLevels stays within (-0.5, 0.5). At a limit it is reset to 0. The limits are Edit's unless
+// given (Transcribe mode's depend on its width, ui/TranscribeGeometry.h).
 struct PinchZoom
 {
     TimelineView view;

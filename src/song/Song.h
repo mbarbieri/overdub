@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-// The v1 Song model: plain value structs (ADR 0004, issues #8, #14, #15, #23).
+// The v1 Song model: plain value structs (ADR 0004).
 // Every position and length is an integer sample count at the Song's sample rate.
 // Every entity has a permanent random id (lowercase dashed UUID); media files are named by it.
 // Serialization lives in song/SongJson.h; the package on disk in song/SongPackage.h.
@@ -29,7 +29,7 @@ using SampleCount = std::int64_t;
 // (song/SongMigration.h); newer ones are refused.
 inline constexpr int songFormatVersion = 14;
 
-// Pre-roll is a Song setting, persisted but not undoable (ADR 0004, issue #15 amendment).
+// Pre-roll is a Song setting, persisted but not undoable (ADR 0004 amendment).
 // Stored in song.json as whole seconds: 0, 1, 2 or 4.
 enum class PreRoll
 {
@@ -39,8 +39,8 @@ enum class PreRoll
     fourSeconds
 };
 
-// The export's format and an MP4's length: Song settings outside history (issue #201), what the
-// Export sheet opens with. Exporting is export/ExportFormat.h, export/MovieSpan.h.
+// The export's format and an MP4's length: Song settings outside history, what the Export sheet
+// opens with. Exporting is export/ExportFormat.h, export/MovieSpan.h.
 enum class ExportFormat
 {
     wav, // 24-bit integer PCM at the Song's rate
@@ -107,8 +107,8 @@ struct ClipSource
     auto operator<=> (const ClipSource&) const = default;
 };
 
-// A window onto a Take or Backing Track. The one fade curve in v1 is linear in amplitude (issue #29,
-// engine/ClipSchedule.h) and is not stored. Fade-in + fade-out never exceed the length.
+// A window onto a Take or Backing Track. The one fade curve in v1 is linear in amplitude
+// (engine/ClipSchedule.h) and is not stored. Fade-in + fade-out never exceed the length.
 struct Clip
 {
     Id id;
@@ -123,7 +123,7 @@ struct Clip
     bool operator== (const Clip&) const = default;
 };
 
-// A Track's band filter in Transcribe mode (ADR 0010, issue #234): a high-pass at lowHz and a
+// A Track's band filter in Transcribe mode (ADR 0010): a high-pass at lowHz and a
 // low-pass at highHz, whole Hz, minBandFilterHz <= lowHz < highHz <= maxBandFilterHz. Heard only
 // while it is on and its Track is the Focus Track in Transcribe mode.
 inline constexpr int minBandFilterHz = 20;
@@ -143,14 +143,14 @@ struct BandFilter
 struct TrackSettings
 {
     bool armed = false;
-    // Transcribe mode's own mute and solo (the Transcribe Mix, ADR 0010, issue #226): heard only
+    // Transcribe mode's own mute and solo (the Transcribe Mix, ADR 0010): heard only
     // in Transcribe mode, never by Record, Edit or Export. Format 7.
     bool transcribeMute = false;
     bool transcribeSolo = false;
-    // Its octave shift in Transcribe mode, -1..+2 (ADR 0010, issue #233): heard only while it is
+    // Its octave shift in Transcribe mode, -1..+2 (ADR 0010): heard only while it is
     // the Focus Track in Transcribe mode. Format 12.
     int octaveShift = 0;
-    // Its band filter (issue #234), heard like the octave shift. Format 13.
+    // Its band filter, heard like the octave shift. Format 13.
     BandFilter bandFilter;
     std::vector<int> inputChannels; // 0-based device input channel indices, 1 (mono) or 2 (stereo); empty = none
 
@@ -214,7 +214,7 @@ struct Take
     bool operator== (const Take&) const = default;
 };
 
-// Where a Backing Track made by a Separation came from (issue #114, ADR 0007): the Backing Track
+// Where a Backing Track made by a Separation came from (ADR 0007): the Backing Track
 // it was separated from and the model's name. Empty for an imported Backing Track. Only a record:
 // nothing behaves differently because of it.
 struct SeparationOrigin
@@ -226,8 +226,8 @@ struct SeparationOrigin
     bool operator== (const SeparationOrigin&) const = default;
 };
 
-// Fields per the issue #14 amendment of ADR 0004. Files: backing/<id>.orig.<originalExtension>
-// (untouched original) and backing/<id>.wav (derived, Song rate). No content hash.
+// Fields per the ADR 0004 amendment. Files: backing/<id>.orig.<originalExtension> (untouched
+// original) and backing/<id>.wav (derived, Song rate). No content hash.
 struct BackingTrack
 {
     Id id;
@@ -253,13 +253,13 @@ struct VideoTake
     std::string cameraId;
     SampleCount calibrationOffsetSamples = 0; // the per-machine camera offset applied at placement
     // The audio output device the Pass played through (its name as JUCE lists it): with cameraId,
-    // the key of the camera calibration a clap Pass measures (issue #68). "" = unknown (format 1).
+    // the key of the camera calibration a clap Pass measures. "" = unknown (format 1).
     std::string outputDevice;
 
     bool operator== (const VideoTake&) const = default;
 };
 
-// A labelled point in time on the Song (ADR 0010, issue #227), shown in every mode. Undoable.
+// A labelled point in time on the Song (ADR 0010), shown in every mode. Undoable.
 // Format 8.
 struct Marker
 {
@@ -273,13 +273,13 @@ struct Marker
 // A Loop's settings outside undo history, kept whole by undo and redo like TrackSettings.
 struct LoopSettings
 {
-    // The Practice Speed it is drilled at, 25..125 (issue #230). Format 10.
+    // The Practice Speed it is drilled at, 25..125. Format 10.
     int practiceSpeedPercent = 100;
 
     bool operator== (const LoopSettings&) const = default;
 };
 
-// A named range of the Song (ADR 0010, issue #228), [start, end) with 0 <= start < end, shown in
+// A named range of the Song (ADR 0010), [start, end) with 0 <= start < end, shown in
 // every mode and played over and over in Transcribe mode. Undoable. Format 9.
 struct Loop
 {
@@ -294,7 +294,7 @@ struct Loop
 };
 
 // The Song's pitch shift of every Backing Track (ADR 0009, song/Transpose.h): whole semitones,
-// -12..+12 (format 6), plus a fine tune in whole cents, -50..+50 (format 11, issue #232).
+// -12..+12 (format 6), plus a fine tune in whole cents, -50..+50 (format 11).
 struct Transpose
 {
     int semitones = 0;
@@ -312,17 +312,17 @@ struct SongSettings
     bool cameraArmed = false;
     std::string cameraDeviceId; // empty = no camera chosen
     SampleCount playhead = 0;
-    // The Export sheet's choices (issue #201).
+    // The Export sheet's choices.
     std::optional<Id> exportVideoTakeId;
     ExportFormat exportFormat = ExportFormat::wav;
     VideoLength exportLength = VideoLength::trimToVideoTake;
     std::string exportDestination; // an absolute path; empty = <export folder>/<Song name>.<ext>
-    // The Loop whose range Export writes, for every format (issue #235); none, or a Loop the Song
+    // The Loop whose range Export writes, for every format; none, or a Loop the Song
     // no longer has, = the whole Song. Deleting that Loop clears it. Format 14.
     std::optional<Id> exportLoopId;
-    // Transcribe mode's Focus Track (ADR 0010, issue #226); none = no Focus Track. Format 7.
+    // Transcribe mode's Focus Track (ADR 0010); none = no Focus Track. Format 7.
     std::optional<Id> focusTrackId;
-    // The active Loop and whether Transcribe mode loops it (issue #228); looping needs an active
+    // The active Loop and whether Transcribe mode loops it; looping needs an active
     // Loop. Format 9.
     std::optional<Id> activeLoopId;
     bool looping = false;

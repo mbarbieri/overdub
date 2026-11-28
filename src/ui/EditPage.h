@@ -20,20 +20,11 @@
 #include <string>
 #include <vector>
 
-// Edit mode's page (issues #28, #29, issue #9 resolution, variant C): the Clip toolbar (the
-// selected Clip's name, Track, start and length, or the selected Video Take's (issue #128); its fade-in, fade-out and gain fields; Split,
-// Delete; zoom; the Mixer toggle) over the Timeline, and under a draggable divider the Mixer
-// (ui/Mixer.h, issue #31), which the toggle hides and shows. While the camera is Armed the Video
-// Preview (ui/VideoPreview.h, issue #198) sits at the Mixer region's right end and hides with it. Thin: every gesture that changes state
-// is an Intent reported through onIntent (ADR 0008), the Timeline's included. Split and Delete are
-// split_selected_clip and delete_selection, like the S and backspace keys; a field entry that
-// changes the selected Clip is set_clip_fade_in, set_clip_fade_out or set_clip_gain; the zoom
-// buttons, the Mixer toggle, the divider and "Passes ▾" are view Intents. The page
-// changes what it shows only when an Intent's handler calls back (setMixerVisible, ...).
-//
-// "Passes ▾" (issue #30) in the timeline's ruler corner opens the Passes panel: one row per Pass,
-// newest first, with its heard status and a "↺ Bring back" button that closes the panel and puts
-// every surviving Take of the Pass back on top as one undo step ("Bring back Pass N").
+// Edit mode's page: the Clip toolbar over the Timeline, and under a draggable divider the Mixer
+// (ui/Mixer.h); while the camera is Armed the Video Preview (ui/VideoPreview.h) sits at the Mixer
+// region's right end and hides with it. Thin: every gesture that changes state is an Intent
+// reported through onIntent (ADR 0008), the Timeline's included. The page changes what it shows
+// only when an Intent's handler calls back (setMixerVisible, ...).
 namespace overdub::ui
 {
 struct ClipToolbarState
@@ -58,10 +49,8 @@ std::optional<double> parseDecibels (const std::string& text);
 // The toolbar for the selected Clip (none, or one the Song no longer has: the hint).
 ClipToolbarState clipToolbarStateFor (const song::Song& song, const std::optional<song::Id>& selectedClip, song::SampleCount playhead, bool editable);
 
-// The toolbar for the selected Video Take (issue #128): "Video Take · Pass 2 · start 1.000 s ·
-// length 4.000 s" ("movie missing" in place of the length when its movie cannot be read), Delete
-// enabled while editable; no Split, fades or gain. A Video Take the Song or the Camera lane's
-// spans no longer have: the hint, as with no selection.
+// The toolbar for the selected Video Take. A Video Take the Song or the Camera lane's spans no
+// longer have: the hint, as with no selection.
 ClipToolbarState videoTakeToolbarStateFor (const song::Song& song, const std::vector<video::VideoTakeSpan>& videoTakes, const song::Id& videoTakeId, bool editable);
 
 class ClipToolbar final : public juce::Component

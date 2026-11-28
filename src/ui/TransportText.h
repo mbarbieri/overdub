@@ -5,9 +5,8 @@
 #include <optional>
 #include <string>
 
-// The top bar's texts (issue #27): the transport clock in seconds, its status line (REC · PASS n
-// while a Pass records, PRE-ROLL · 1.9 s while it waits for its record point, issue #32) and the
-// Undo / Redo button captions naming the step. Pure.
+// The top bar's texts: the transport clock in seconds, its status line and the Undo / Redo button
+// captions naming the step. Pure.
 namespace overdub::ui
 {
 struct TransportStatus
@@ -28,7 +27,7 @@ std::string clockText (song::SampleCount position, int sampleRate);
 std::string secondsText (song::SampleCount samples, int sampleRate);
 
 // "PRE-ROLL · 1.9 s" while pre-roll counts down to the record point, "REC · PASS n" while
-// recording, "SAVING · PASS n" while a stopped Pass is saved (issue #91), else "PLAY" or "STOP".
+// recording, "SAVING · PASS n" while a stopped Pass is saved, else "PLAY" or "STOP".
 std::string statusText (TransportStatus status);
 
 // The pre-roll countdown, rounded up to a tenth so it reads 0.0 only at the record point: "1.9 s".

@@ -8,7 +8,6 @@
 namespace overdub::app
 {
 // Message thread. Calls `done` on the message thread with whether the app may record: at once
-// when the user already decided, or after the system prompt. Logs app.microphone_access (info
-// when granted, warn otherwise) with `status`: authorized, granted, denied, restricted or refused.
+// when the user already decided, or after the system prompt.
 void requestMicrophoneAccess (std::function<void (bool granted)> done);
 } // namespace overdub::app

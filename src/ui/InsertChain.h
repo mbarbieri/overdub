@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-// An Insert Chain as the Record rows, the Mixer strips and the Master strip show it (issue #34,
-// prototype/main-window): "+ Insert" and one chip per slot. A chip shows the plugin's name (and
-// whether it is loading or missing), a bypass toggle and a remove button; clicking its name opens
-// the plugin's editor, dragging it along the chain reorders it (ui/Layout.h insertDropIndex).
-// Thin: every gesture is an Intent reported through onIntent: open_insert_editor, and
-// set_insert_bypassed, remove_insert and move_insert, one undo step each. "+ Insert" is the one
-// hook, onAddInsert: the window asks for an AU effect, then runs add_insert. While a Pass runs (not
-// editable) only opening an editor acts.
+// An Insert Chain as the Record rows, the Mixer strips and the Master strip show it: "+ Insert" and
+// one chip per slot. Thin: every gesture is an Intent reported through onIntent. "+ Insert" is the
+// one hook, onAddInsert: the window asks for an AU effect, then runs add_insert. While a Pass runs
+// (not editable) only opening an editor acts.
 namespace overdub::ui
 {
 using InsertStatusLookup = std::function<std::optional<plugin::InsertStatus> (const song::Id& slotId)>;

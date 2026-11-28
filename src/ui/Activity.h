@@ -13,8 +13,8 @@
 #include <utility>
 #include <variant>
 
-// What an OpenSong runs besides playback (issue #145): nothing, a Pass, a Separation, a sample rate
-// conversion or an export, never two at once. Which Intents each one refuses is ui/Availability.h's.
+// What an OpenSong runs besides playback: nothing, a Pass, a Separation, a sample rate conversion
+// or an export, never two at once. Which Intents each one refuses is ui/Availability.h's.
 namespace overdub::ui
 {
 struct Idle
@@ -48,7 +48,7 @@ struct ExportActivity
 
 using Activity = std::variant<Idle, PassActivity, SeparationActivity, ConversionActivity, ExportActivity>;
 
-// What runs in the app (issue #167): an OpenSong's activity, or a Workspace's calibration run.
+// What runs in the app: an OpenSong's activity, or a Workspace's calibration run.
 enum class ActivityKind
 {
     idle,

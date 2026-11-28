@@ -8,8 +8,8 @@
 #include <functional>
 #include <vector>
 
-// Record mode's whole-Song overview (issue #32, issue #9 resolution). Thin: it draws with the
-// geometry of ui/RecordView.h and reports a click as the Song sample under it.
+// Record mode's whole-Song overview. Thin: it draws with the geometry of ui/RecordView.h and
+// reports a click as the Song sample under it.
 namespace overdub::ui
 {
 // One thin row per Track with its Clips (Takes and Backing Tracks in their colours) across the

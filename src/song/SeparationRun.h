@@ -11,26 +11,17 @@
 #include <string>
 #include <vector>
 
-// One Separation of a Track's Backing Track (issue #114, ADR 0007), driven from a timer like an
-// export: start() checks the Track and the model and starts the helper on the Backing Track's
-// original file (not its derived WAV, so the audio is not resampled twice), writing its parts into
-// a fresh output folder under the tools' work folder; advance() reads its progress lines and, once
-// it has exited with success, adds the six parts to the Song as one undo step
-// (SongPackage::addSeparation). Logs song.separation_started (info: track_id,
-// source_backing_track_id, model, input, output) and song.separation_finished (info: track_id,
-// source_backing_track_id, backing_track_ids, model, duration_ms).
+// One Separation of a Track's Backing Track (ADR 0007), driven from a timer like an export: start()
+// checks the Track and the model and starts the helper on the Backing Track's original file (not
+// its derived WAV, so the audio is not resampled twice), writing its parts into a fresh output
+// folder under the tools' work folder; advance() reads its progress lines and, once it has exited
+// with success, adds the six parts to the Song as one undo step (SongPackage::addSeparation).
 //
 // A helper that fails (any non-zero exit, a signal, or a part missing after a success) is the Error
-// song.separation_failed (exit_code, signal, helper_error, helper_message, helper_error_line: its
-// raw stderr; or, for a part missing after a success, reason "part_missing" and path), or
-// song.separation_model_invalid with the same fields when the helper refused the model
-// (separation.model_missing, model_unloadable, model_mismatch). Writing the parts into the package
-// after a success can fail too (SongPackage::addSeparation's Errors, which leave no file and no
-// undo step). In every case the Song is unchanged. A stdout line that is not a JSON event is
-// skipped (song.separation_line_ignored, warn: track_id, line; the first 5 per run). cancel() kills the helper at once
-// (SIGKILL, not waiting for a chunk) and logs song.separation_cancelled (info: track_id,
-// source_backing_track_id, chunks_done, chunks, duration_ms). Every end, cancel and destroying the
-// run (which kills a helper that still runs) deletes the output folder.
+// song.separation_failed, or song.separation_model_invalid when the helper refused the model. In
+// every case the Song is unchanged. cancel() kills the helper at once (SIGKILL, not waiting for a
+// chunk). Every end, cancel and destroying the run (which kills a helper that still runs) deletes
+// the output folder.
 //
 // Message thread only. The package must outlive the run.
 namespace overdub::song
@@ -81,8 +72,8 @@ public:
     // Separation is in the Song) or the Error. None while it runs. The run is over once it returns.
     std::optional<core::Expected<std::vector<Id>>> advance (Clock::time_point now);
 
-    // Kills a helper that still runs, deletes its output folder and logs song.separation_cancelled;
-    // the Song is unchanged. Nothing once the run is over.
+    // Kills a helper that still runs and deletes its output folder; the Song is unchanged. Nothing once
+    // the run is over.
     void cancel (Clock::time_point now);
 
 private:

@@ -113,7 +113,7 @@ core::Expected<Song> deleteLoop (Song song, const Id& loopId)
         song.settings.looping = false;
     }
     if (song.settings.exportLoopId == loopId)
-        song.settings.exportLoopId.reset(); // Export goes back to the whole Song (issue #235)
+        song.settings.exportLoopId.reset(); // Export goes back to the whole Song
     return song;
 }
 

@@ -6,8 +6,8 @@
 
 #include <vector>
 
-// Reads a movie's video frames back for measurement (the clap selftest, and slice 18's camera
-// calibration): each frame's time and how much the picture changed since the previous frame.
+// Reads a movie's video frames back for measurement: each frame's time and how much the picture
+// changed since the previous frame.
 namespace overdub::capture
 {
 struct MovieFrame

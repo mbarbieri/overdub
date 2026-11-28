@@ -11,24 +11,15 @@
 #include <optional>
 #include <string>
 
-// The mix controls' behaviour apart from how they are drawn (issues #129, #130): the gestures on
-// a Track's fader or pan or the Master fader as Intents (ui/Intent.h), keyboard focus, and the
-// arrow keys' bursts. The Mixer (ui/Mixer.h) and the Record page's rows (ui/RecordPage.h) each own
-// one, so a Record row's fader behaves exactly like its Mixer fader.
+// The mix controls' behaviour apart from how they are drawn: the gestures on a Track's fader or pan
+// or the Master fader as Intents (ui/Intent.h), keyboard focus, and the arrow keys' bursts. The
+// Mixer (ui/Mixer.h) and the Record page's rows (ui/RecordPage.h) each own one, so a Record row's
+// fader behaves exactly like its Mixer fader.
 //
-// Every gesture is an Intent reported through onIntent: a drag is previewed while it moves
-// (preview_mix with the mix edit the drag would make) and reported once, on mouse up, as one edit
-// (set_track_volume, set_track_pan, set_master_volume, one undo step each); a drag that ends where
-// it started previews the Song as it is (abandon). A double-click sets 0 dB or C (set), one undo
-// step (none when already there).
-//
-// Keyboard focus: grabbing a control focuses it; the window sends it keys first (handleKey). The
-// arrows adjust it by faderKeyStepDb / panKeyStep (ui/MixerGeometry.h), each press previewed at
-// once and shown through onKeyValue; a burst of presses on one control is one undo step, labelled
-// like its drag, committed keyBurstDuration after the last press (commitKeyBurstIfDue), or sooner by
-// commitKeyBurst (focus moving or released, another gesture, or the window's own triggers). Esc
-// releases focus. The focus is this object's state, not JUCE's keyboard focus, which stays on the
-// window.
+// A drag is previewed while it moves (preview_mix) and reported once, on mouse up, as one edit. A
+// burst of arrow presses on one control is one undo step, committed keyBurstDuration after the last
+// press (commitKeyBurstIfDue), or sooner by commitKeyBurst. The focus is this object's state, not
+// JUCE's keyboard focus, which stays on the window.
 //
 // While not editable (a Pass runs) nothing is reported and nothing has focus.
 namespace overdub::ui

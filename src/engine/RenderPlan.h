@@ -16,11 +16,10 @@
 #include <vector>
 
 // One Song snapshot made playable: its AudioProcessorGraph (Track nodes -> Insert Chain nodes ->
-// Track Mixer strip -> Master Insert Chain -> Master strip -> device outputs, ADR 0001, issues
-// #31, #33) built, prepared and
-// warmed up off the audio thread, so the audio thread only ever calls render(). The engine swaps
-// whole plans; after it is built, a plan's graph never changes: only its strips' gains do
-// (applyMix, through atomics).
+// Track Mixer strip -> Master Insert Chain -> Master strip -> device outputs, ADR 0001) built,
+// prepared and warmed up off the audio thread, so the audio thread only ever calls render(). The
+// engine swaps whole plans; after it is built, a plan's graph never changes: only its strips' gains
+// do (applyMix, through atomics).
 namespace overdub::engine
 {
 // The device shape a plan is prepared for. The sample rate is the Song's.
@@ -33,23 +32,20 @@ struct EngineConfig
 // The processors of one Insert Chain, in order: a Track's (trackId set) or the Master's (trackId
 // empty), from that chain's slots. Test-only processors (ADR 0005) are made per plan, and the
 // graph prepares them; plugins are shared across plans as engine::SharedInsertNodes made by
-// plugin::InsertHost (issue #33). Returns none by default.
+// plugin::InsertHost. Returns none by default.
 using InsertFactory = std::function<std::vector<std::unique_ptr<juce::AudioProcessor>> (const song::Id& trackId, const std::vector<song::InsertSlot>& chain)>;
 
-// The Armed Tracks that hear their input while Monitoring is on (issue #26). Monitoring is per
-// Track and transient, not in the Song. nullopt: every Armed Track.
+// The Armed Tracks that hear their input while Monitoring is on. Monitoring is per Track and
+// transient, not in the Song. nullopt: every Armed Track.
 using MonitoredTracks = std::optional<std::set<song::Id>>;
 
-// How a plan plays the Song at a Practice Speed (ADR 0009, issue #212), a whole percent. At 100
-// every source plays its own file (song::playedFileFor) and `renders` is ignored. At any other
-// speed the plan runs in plan time, Song time × 100 / speedPercent: each Clip source plays its
-// render listed here (a float WAV at the Song's rate, about length × 100 / speedPercent long), and a
-// source without one plays silence. Clips, fades and gains keep their Song times.
+// How a plan plays the Song at a Practice Speed (ADR 0009), a whole percent. At 100 every source
+// plays its own file (song::playedFileFor) and `renders` is ignored. At any other speed the plan
+// runs in plan time, Song time × 100 / speedPercent: each Clip source plays its render listed here,
+// and a source without one plays silence. Clips, fades and gains keep their Song times.
 //
-// `octaveShifted` (issue #233, ADR 0010): the one Track heard through octave-shift renders (the
-// Focus Track in Transcribe mode), at any speed. Each of its Clip sources plays its render listed
-// there (made at speedPercent, as long as `renders`' would be), and one without a render plays
-// silence; `renders` is not used for that Track.
+// `octaveShifted` (ADR 0010): the one Track heard through octave-shift renders, at any speed; one
+// of its sources without a render plays silence, and `renders` is not used for that Track.
 struct OctaveShiftedTrack
 {
     song::Id trackId;
@@ -63,8 +59,8 @@ struct PracticePlayback
     std::optional<OctaveShiftedTrack> octaveShifted;
 };
 
-// The band filter heard (ADR 0010, issue #234): the Focus Track's in Transcribe mode while it is
-// on. Its Track's strip filters at these cuts (engine/BandFilter.h); every other strip does not.
+// The band filter heard (ADR 0010). Its Track's strip filters at these cuts (engine/BandFilter.h);
+// every other strip does not.
 struct HeardBandFilter
 {
     song::Id trackId;
@@ -91,9 +87,8 @@ public:
 };
 
 // The peaks since the previous takeMeterPeaks (linear), by Track id: each strip's post-fader peak,
-// and each Armed Track's input peak (issue #131): the raw device input on the channels it records,
-// before its Insert Chain and fader, whether or not it is monitored or a Pass runs. A Track that is
-// not Armed has no input peak.
+// and each Armed Track's input peak: the raw device input on the channels it records, before its
+// Insert Chain and fader.
 struct MeterPeaks
 {
     std::map<song::Id, float> tracks;
@@ -104,10 +99,8 @@ struct MeterPeaks
 class RenderPlan
 {
 public:
-    // Builds and prepares the graph; logs `engine.plan_built` and one warning per Clip source it
-    // cannot play (`engine.clip_source_missing`, `engine.clip_source_unusable`). Never fails:
-    // an unplayable source plays silence (ADR 0004), and so does one without a render at a
-    // Practice Speed (not logged: it is expected while renders are made).
+    // Builds and prepares the graph. Never fails: an unplayable source plays silence (ADR 0004), and
+    // so does one without a render at a Practice Speed.
     RenderPlan (const song::Song& song, const juce::File& packageRoot, const EngineConfig& config, const InsertFactory& makeInserts, const MonitoredTracks& monitoredTracks = std::nullopt, const PracticePlayback& practice = {});
 
     RenderPlan (const RenderPlan&) = delete;
@@ -128,7 +121,7 @@ public:
     int numOutputChannels() const { return config.numOutputChannels; }
     int maxBlockSize() const { return config.maxBlockSize; }
     // The graph's total latency: the longest Track path, which PDC delays every other path to.
-    // Includes every Insert Chain plugin's reported latency (PDC, issue #33).
+    // Includes every Insert Chain plugin's reported latency.
     int latencySamples() const { return graphLatency; }
     // The longest tail any path adds after its input falls silent: the sum of its Track's and the
     // Master's Insert Chain tails (AudioProcessor::getTailLengthSeconds), in samples. The engine

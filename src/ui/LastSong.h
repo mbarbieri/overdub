@@ -6,9 +6,8 @@
 
 #include <optional>
 
-// The Last Song (issue #206, GLOSSARY.md): the Song most recently opened successfully on this Mac,
-// recorded in a per-machine JSON file beside the device settings ({"version":1,"path":...}). The
-// Workspace records it once a Song has finished opening and reopens it for reopen_last_song.
+// The Last Song (GLOSSARY.md): the Song most recently opened successfully on this Mac, recorded in
+// a per-machine JSON file beside the device settings ({"version":1,"path":...}).
 namespace overdub::ui
 {
 // ~/Library/Application Support/Overdub/last-song.json

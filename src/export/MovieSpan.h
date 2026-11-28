@@ -2,10 +2,10 @@
 
 #include "song/Song.h"
 
-// What part of the Song an MP4 export covers (issue #38, ADR 0003). Pure; no I/O.
+// What part of the Song an MP4 export covers (ADR 0003). Pure; no I/O.
 namespace overdub::exporting
 {
-using song::VideoLength; // a Song setting (issue #201)
+using song::VideoLength; // a Song setting
 
 // [start, end) in Song samples.
 struct SampleRange

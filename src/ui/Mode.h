@@ -3,7 +3,7 @@
 #include <string_view>
 #include <utility>
 
-// The window's three modes (issue #9 resolution, issue #225): Record, Edit and Transcribe.
+// The window's three modes: Record, Edit and Transcribe.
 namespace overdub::ui
 {
 enum class Mode

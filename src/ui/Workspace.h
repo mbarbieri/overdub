@@ -20,48 +20,28 @@
 #include <string_view>
 #include <vector>
 
-// What the main window does with the live audio and the open Song (issue #105), apart from its
-// menus, dialogs and settings window: it owns the LiveAudio, the open Song (a ui::OpenSong), a
-// running loopback calibration, the calibration results and a device change not answered yet, and
-// presents what the user needs to know through the MainComponent and the settings panels.
+// What the main window does with the live audio and the open Song, apart from its menus, dialogs
+// and settings window: it owns the LiveAudio, the open Song (a ui::OpenSong), a running loopback
+// calibration, the calibration results and a device change not answered yet.
 //
-// It owns the App group of Intents (issue #170, ADR 0008): run (AppIntent), which the
-// MainComponent's run hands every one of them, from a menu, a dialog's answer, a settings panel or
-// the control socket. The window keeps only what needs a native dialog or window, and the two
+// It owns the App group of Intents (ADR 0008): run (AppIntent), which the MainComponent's run
+// hands every one of them. The window keeps only what needs a native dialog or window, and the two
 // things that cannot live in src/ui: showing the Settings window (onShowSettings) and quitting the
 // app (onQuit).
 //
-// Opening another Song, changing the device and closing each finish a running Pass first
-// (ui::OpenSong's invariant), and quit finishes it as close does. Which App Intents wait for what
-// runs is ui/Availability.h's, checked by MainComponent::run before this run is called; the
-// Workspace tells the window whether its loopback run runs (calibrationRunning).
-//
-// Device changes (issue #41, ADR 0004 amendment): opening a Song switches the device to the Song's
-// rate when the device offers it (a new LiveAudio); otherwise the Song opens without audio and
-// shows ui.sample_rate_mismatch. A device change the LiveAudio reports is answered by tick() with a
-// new LiveAudio under the same rule: at once when the device was lost or reconfigured (a Pass it cut
-// short is finished first by the window's poll, its Alert shown; an export is stopped), and once no
-// Pass, export or loopback run is running when the saved choice came back or a device appeared.
-// A lost device that falls back to another shows ui.audio_device_lost. Logs ui.audio_reopened
-// (info: change). When the open Song's rate changes (a sample rate conversion, or an undo or redo
-// across one, issue #160), tick() opens the audio again under the same rule (change
-// song_rate_changed).
-//
-// The Last Song (issue #206): a Song becomes it at the first tick() after showSong has shown it, so
-// one whose open fails or never finishes (a crash, in the open or its first callbacks) is never
-// recorded. Failing to record it is logged, never presented.
-//
-// Calibration (issues #39, #170): a device opened without a stored latency calibration shows the
-// ui.latency_not_calibrated Notice. measure_latency detaches the open Song from the engine and runs
-// a capture::LoopbackRun on the live device (polled by tick()); the Song is bound again only once
-// the audio thread has taken the newest plan, so no plan renders the Song's plugins while they are
-// prepared again (OpenSong::attachAudio's invariant). Saving a latency result writes it to the
-// latency calibration file and to the LiveAudio, the offset's one owner, from which the open Song
-// takes it for its next Pass. measure_clap_pass measures the open Song's newest Video Take; saving
-// it writes the camera calibration for that camera and the output device its Pass played through
-// (issue #68). The results are the Workspace's CalibrationState, whether or not the Settings window
-// is open: the calibration panel shows it when attached. A latency result is dropped when another
-// device opens, a clap result when the Song closes.
+// Invariants:
+// - Opening another Song, changing the device, closing and quitting each finish a running Pass
+//   first (ui::OpenSong's invariant).
+// - Device changes (ADR 0004 amendment): the audio opens at the open Song's rate when the device
+//   offers it; otherwise the Song opens without audio. A device lost or reconfigured is answered at
+//   once; a saved choice that came back or a device that appeared waits until
+//   nothingRunsButAnExport().
+// - The Last Song is recorded at the first tick() after showSong has shown it, so one whose open
+//   fails or never finishes (a crash, in the open or its first callbacks) is never recorded.
+// - A loopback calibration detaches the open Song from the engine; the Song is bound again only
+//   once the audio thread has taken the newest plan, so no plan renders the Song's plugins while
+//   they are prepared again (OpenSong::attachAudio's invariant). The LiveAudio is the latency
+//   offset's one owner, from which the open Song takes it for its next Pass.
 //
 // Message thread only. The MainComponent, the camera and whatever the Instantiator uses must
 // outlive the Workspace; the settings panels must outlive their attachment.
@@ -73,11 +53,11 @@ struct WorkspaceFiles
     juce::File deviceSettings;
     juce::File latencyCalibration;
     juce::File cameraCalibration;
-    // Separation (issue #114): the installed model and the overdub-separate helper. Empty: a
-    // Separation is unavailable (song.separation_unavailable or song.separation_model_missing).
+    // Separation: the installed model and the overdub-separate helper. Empty: a Separation is
+    // unavailable.
     juce::File separationModel = {};
     juce::File separationHelper = {};
-    // The Last Song (issue #206, ui/LastSong.h). Empty: neither read nor recorded.
+    // The Last Song (ui/LastSong.h). Empty: neither read nor recorded.
     juce::File lastSong = {};
 
     static WorkspaceFiles defaults();
@@ -86,8 +66,8 @@ struct WorkspaceFiles
 class Workspace
 {
 public:
-    // Takes the audio opened at launch (no Song is open yet) and shows ui.no_audio_device or
-    // ui.latency_not_calibrated when they apply. `openAudio` opens it again on every device change.
+    // Takes the audio opened at launch (no Song is open yet). `openAudio` opens it again on every
+    // device change.
     Workspace (MainComponent& content,
                std::unique_ptr<LiveAudio> audio,
                OpenLiveAudio openAudio,
@@ -108,12 +88,12 @@ public:
     // device change that may wait is answered only then.
     bool nothingRunsButAnExport() const;
 
-    // Runs one App Intent (see the header comment). An Error is presented by its tier, except
-    // ui.no_song_open, which is logged at debug.
+    // Runs one App Intent. An Error is presented by its tier, except ui.no_song_open, which is logged
+    // at debug.
     IntentResult run (const AppIntent& intent);
 
-    // Closes the open Song (finishing a running Pass) and shows this one (see the header comment
-    // for its rate). The package's open Notices are shown.
+    // Closes the open Song (finishing a running Pass) and shows this one. The package's open Notices
+    // are shown.
     void showSong (std::unique_ptr<song::SongPackage> package, const std::vector<song::Notice>& notices);
     void closeSong();
 
@@ -127,8 +107,8 @@ public:
     // Every activity started and finished in this Workspace, the open Songs' included.
     const ActivityLog& activities() const { return activityLog; }
 
-    // Call regularly (window timer): records the Last Song, answers a device change the LiveAudio reported once it may
-    // (see the header comment), and advances a loopback run (`now` is its clock).
+    // Call regularly (window timer): records the Last Song, answers a device change the LiveAudio
+    // reported once it may, and advances a loopback run (`now` is its clock).
     void tick (song::SongPackage::Clock::time_point now = song::SongPackage::Clock::now());
 
     // Called after the open Song changed (opened, closed): the window's title follows it.
@@ -144,10 +124,8 @@ private:
     bool isOpenSong (const juce::File& chosen) const;
     // The open Song again changes nothing.
     IntentResult openSongFrom (const juce::File& chosen);
-    // ui.no_last_song (quiet) when none is recorded, also for an unreadable file, which is logged
-    // once as ui.last_song_unreadable. A package that is not there is ui.last_song_missing and one that fails to
-    // open ui.last_song_failed (the open's code), both Notices; only the second forgets it. Logs
-    // ui.last_song_reopened once it opens.
+    // ui.no_last_song (quiet) when none is recorded, also for an unreadable file. A package that is not
+    // there, or that fails to open, is a Notice; only the second forgets it.
     IntentResult reopenLastSong();
     IntentResult duplicateSongTo (const juce::File& chosen);
     IntentResult convertSampleRate (int toRate);
@@ -172,7 +150,7 @@ private:
     void swapAudio (std::optional<int> songRate);
     void watchDevices();
     void answerSongRateChange();
-    // ui.device_rate_substituted (a Notice) when a picked rate opened at another one (issue #159).
+    // ui.device_rate_substituted (a Notice) when a picked rate opened at another one.
     void showRateSubstitution (int requestedRate);
     void answerDeviceChange();
     void pollLatencyRun (song::SongPackage::Clock::time_point now);

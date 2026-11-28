@@ -7,9 +7,9 @@
 
 #include <vector>
 
-// Transcribe mode's geometry (issue #225, ADR 0010), pure and without Components: the zoom limits
-// of its tall waveform, clamping its view, the wheel and command-wheel, the overview's click, and
-// the heard mix's waveform columns. ui::TranscribePage only calls these.
+// Transcribe mode's geometry (ADR 0010), pure and without Components: the zoom limits of its tall
+// waveform, clamping its view, the wheel and command-wheel, the overview's click, and the heard
+// mix's waveform columns. ui::TranscribePage only calls these.
 //
 // The view is a ui::TimelineView (whole samples per pixel, firstSample at laneX). Zooming in stops
 // at about 2 s across the width; zooming out stops once the whole Song (overviewLength) fits.
@@ -56,8 +56,8 @@ SampleCount overviewViewStart (int x, int width, SampleCount songLength, SampleC
 // sum is clamped to [-1, 1]. Fades and pan are not drawn. Columns nothing sounds in are {0, 0}.
 std::vector<song::PeakRange> heardMixColumns (const song::Song& song, const PeaksLookup& peaksOf, SampleCount firstSample, SampleCount samplesPerPixel, int numColumns);
 
-// What Transcribe mode's waveform and overview draw (issue #226): the Focus Track alone, whatever
-// the Transcribe Mix says of it, or with no Focus Track the heard Transcribe Mix
-// (heardMixColumns of song::withTranscribeMix).
+// What Transcribe mode's waveform and overview draw: the Focus Track alone, whatever the Transcribe
+// Mix says of it, or with no Focus Track the heard Transcribe Mix (heardMixColumns of
+// song::withTranscribeMix).
 std::vector<song::PeakRange> transcribeColumns (const song::Song& song, const PeaksLookup& peaksOf, SampleCount firstSample, SampleCount samplesPerPixel, int numColumns);
 } // namespace overdub::ui

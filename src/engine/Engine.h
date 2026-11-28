@@ -28,7 +28,7 @@ namespace overdub::engine
 {
 using song::SampleCount;
 
-// A Loop's range in Song samples, [start, end) with start < end (issue #228, ADR 0010).
+// A Loop's range in Song samples, [start, end) with start < end (ADR 0010).
 struct LoopRange
 {
     SampleCount start = 0;
@@ -50,23 +50,17 @@ public:
     // Non-audio thread. Builds a plan from this Song snapshot (media read from packageRoot) and
     // hands it to the audio thread, which plays it from the next callback at the current position.
     // monitoredTracks: the Armed Tracks that hear their input while Monitoring is on.
-    // practice: the Practice Speed and its renders (issue #212). The position stays in Song samples
-    // at any speed: while playing it advances speedPercent / 100 Song samples per output sample, and
-    // a plan at another speed takes over at the same Song sample.
+    // The position stays in Song samples at any Practice Speed: while playing it advances
+    // speedPercent / 100 Song samples per output sample.
     void loadSong (const song::Song& song, const juce::File& packageRoot, const InsertFactory& makeInserts = {}, const MonitoredTracks& monitoredTracks = std::nullopt, const PracticePlayback& practice = {});
 
-    // The Mixer (issue #31), any non-audio thread. Applies the Song's Track volumes, pans, mutes and
-    // solos and its Master volume (engine/MixLaw.h) to the most recently loaded plan without
-    // rebuilding it: heard from the next block, ramped over that block. Returns false, changing
-    // nothing, when no Song is loaded or the Song's Tracks (ids, in order) are not the loaded
-    // Song's: then call loadSong. Logs engine.mix_applied or engine.mix_refused (debug, `reason`
-    // no_plan or tracks_differ).
+    // Any non-audio thread. Applies the Song's mix (engine/MixLaw.h) to the most recently loaded plan
+    // without rebuilding it, ramped over the next block. Returns false, changing nothing, when no Song
+    // is loaded or the Song's Tracks (ids, in order) are not the loaded Song's: then call loadSong.
     bool setMix (const song::Song& song);
-    // The band filter heard (issue #234, ADR 0010), any non-audio thread: applied to the most
-    // recently loaded plan at once (heard from its next block, no rebuild) and to every plan
-    // loadSong builds after. None: no strip filters. The UI sets it only in Transcribe mode, so
-    // Record, Edit and Export (which builds its own plan) never hear it. Logs engine.band_filter_set
-    // (debug: on, track_id, low_hz, high_hz).
+    // The band filter heard (ADR 0010), any non-audio thread: applied to the most recently loaded plan
+    // at once (no rebuild) and to every plan loadSong builds after. None: no strip filters.
+    // Assumption: the UI sets it only in Transcribe mode, so Record, Edit and Export never hear it.
     void setBandFilter (const std::optional<HeardBandFilter>& filter);
     // Any non-audio thread. Each strip's peak (post-fader, linear) and each Armed Track's input peak
     // (MeterPeaks) since the previous call, from the most recently loaded plan; empty before the
@@ -85,13 +79,10 @@ public:
     // with a different shape needs a new Engine.
     const EngineConfig& configuration() const { return config; }
 
-    // Looping (issue #228), any non-audio thread; heard from the next block. While a range is set
-    // and the transport plays, playback that reaches its end goes on from its start in the same
-    // block: the graph renders the block in spans, so the wrap is sample-continuous, with no gap and
-    // no stale-output silence. The render-ahead wraps first (it reads latencySamples() ahead), and
-    // the position follows. Playback from before the start plays into the range; from at or past its
-    // end it plays straight on. At a Practice Speed the range is wrapped in plan samples
-    // (songToPlanSample). None: no looping. The UI sets it only in Transcribe mode.
+    // Looping (ADR 0010), any non-audio thread; heard from the next block. The graph renders a block
+    // that wraps in spans, so the wrap is sample-continuous. At a Practice Speed the range is wrapped
+    // in plan samples (songToPlanSample). None: no looping. Assumption: the UI sets it only in
+    // Transcribe mode.
     void setLoop (std::optional<LoopRange> range);
 
     bool isPlaying() const;
@@ -105,39 +96,30 @@ public:
     int tailSamples() const;
     // True from loadSong until the audio thread has taken that plan (at the start of a callback).
     // Once false, the plan the audio thread renders is the latest one loaded, and every older plan
-    // has finished its last block: export waits for this before rendering the shared plugins
-    // itself (issue #37).
+    // has finished its last block: an export takes the shared plugins only then (ui/ExportRun.h).
     bool hasPendingPlan() const { return pendingPlan.load (std::memory_order_acquire) != nullptr; }
     // The latest callback's anchor; empty before the first callback.
     std::optional<Anchor> latestAnchor() const;
 
-    // Recording (issue #26), any non-audio thread. The session must stay alive until its state()
-    // is `stopped`. It starts at the first block that plays after this call: that block's first
-    // input sample is attributed to the block's Song position (RecordSession::begin). A Pass with
-    // a record point (RecordSession::startAt, pre-roll, issue #32) is taken at the first playing
-    // block too but begins at the block that plays that Song sample, capturing from that sample
-    // on; isRecording() turns true then. Until it begins it ends like a running Pass. It ends at
-    // the first block after stopRecording (session), or when the transport stops or seeks. A
-    // session the audio thread has not taken yet is cancelled by stopRecording (state `stopped`
-    // at once), and so is one still pending when another session is started.
-    // stopRecording only acts on the session it names; any other is left alone.
+    // Recording, any non-audio thread. The session must stay alive until its state() is `stopped`.
+    // The first input sample of the block a Pass begins in is attributed to that block's Song position
+    // (RecordSession::begin). A session the audio thread has not taken yet is cancelled (state
+    // `stopped` at once) by stopRecording, and by another startRecording. stopRecording only acts
+    // on the session it names; any other is left alone.
     void startRecording (RecordSession& session);
     void stopRecording (RecordSession& session);
 
-    // Plain Monitoring (issue #26): while on, every monitored Armed Track with input channels hears
-    // its live input through its Insert Chain to Master, whether or not the transport plays. Takes
-    // effect at the next block. Which Tracks are Armed and monitored comes from loadSong.
+    // Plain Monitoring: takes effect at the next block. Which Tracks are Armed and monitored comes from
+    // loadSong.
     void setMonitoring (bool on);
     bool isMonitoring() const;
 
-    // Device changes (issue #41). Non-audio thread, and only while process() is not running and
-    // cannot start concurrently: the device has stopped calling back. DeviceBinding calls it from
-    // audioDeviceStopped, which JUCE calls after the device's IO proc has stopped (and with the
-    // device manager's callback lock, or after the callback was removed under that lock). Stops the transport where it
-    // is and ends the Pass (running, or published and not yet taken) with
-    // RecordStopReason::deviceStopped, keeping what it captured. Logs engine.device_stopped (info:
-    // was_playing, pass_ended, captured_frames, position). The next device to call process() finds
-    // the transport stopped.
+    // Non-audio thread, and only while process() is not running and cannot start concurrently: the
+    // device has stopped calling back. DeviceBinding calls it from audioDeviceStopped, which JUCE
+    // calls after the device's IO proc has stopped (and with the device manager's callback lock, or
+    // after the callback was removed under that lock). Ends the Pass with
+    // RecordStopReason::deviceStopped, keeping what it captured, and stops the transport where it is:
+    // the next device to call process() finds it stopped.
     void deviceStopped();
 
     // RT events: drain with core::drainRtEvents (rtEvents(), engineRtCatalog) or an RtEventDrainThread.

@@ -6,10 +6,10 @@
 
 #include <atomic>
 
-// A Mixer strip on the audio path (issue #31): the last node of each Track's path (after its
-// Insert Chain) and the Master node. It runs its two channels through its StripControl's band
-// filter (engine/BandFilter.h, issue #234; only a Track strip's is ever on), multiplies them by the
-// gains there and keeps the block's peak there for the meters.
+// A Mixer strip on the audio path: the last node of each Track's path (after its Insert Chain) and
+// the Master node. It runs its two channels through its StripControl's band filter
+// (engine/BandFilter.h), multiplies them by the gains there and keeps the block's peak there for
+// the meters.
 //
 // Threads: a non-audio thread writes the target gains and takes the peak; the audio thread reads
 // the gains and raises the peak. When the gains changed since the previous block, the block ramps

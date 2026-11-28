@@ -65,7 +65,7 @@ public:
         delegate = [[OverdubCaptureVideoDelegate alloc] init];
         delegate.owner = this;
 
-        // A camera plugged in or out (issue #41): the owner lists devices() again at its next poll.
+        // A camera plugged in or out: the owner lists devices() again at its next poll.
         auto changed = devicesChanged;
         auto note = ^(NSNotification* notification) {
           auto* camera = (AVCaptureDevice*) notification.object;
@@ -227,7 +227,7 @@ public:
         const auto startHostNs = firstHostNs;
         const auto path = finishing->file().getFullPathName().toStdString();
 
-        // AVFoundation may take seconds to complete the file (issue #70): never on the calling thread.
+        // AVFoundation may take seconds to complete the file: never on the calling thread.
         auto complete = [writer = std::move (finishing), startHostNs, ended]() mutable -> core::Expected<CameraMovie> {
             const core::ScopedThreadRole role { core::ThreadRole::worker };
             core::Expected<MovieWriterStats> stats;

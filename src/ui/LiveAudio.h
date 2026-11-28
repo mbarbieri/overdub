@@ -11,11 +11,11 @@
 #include <memory>
 #include <optional>
 
-// The live audio a Workspace plays and records through (issue #105): one opened device, the Engine
-// built for it, and what this machine knows about it. app::LiveEngine is the app's adapter
-// (CoreAudio through juce::AudioDeviceManager); tests use one over an Engine that a loopback fake
-// device drives. A new device choice or a device change is answered by opening a new LiveAudio
-// (OpenLiveAudio), never by changing this one.
+// The live audio a Workspace plays and records through: one opened device, the Engine built for
+// it, and what this machine knows about it. app::LiveEngine is the app's adapter (CoreAudio through
+// juce::AudioDeviceManager); tests use one over an Engine that a loopback fake device drives. A new
+// device choice or a device change is answered by opening a new LiveAudio (OpenLiveAudio), never by
+// changing this one.
 //
 // It is the one owner of the device's latency calibration offset: recordLatency() carries it, and
 // setCalibrationOffset() changes it for every Pass recorded from then on.
@@ -49,8 +49,8 @@ public:
     virtual int sampleRate() const = 0;
     // The settings window's offer for this device type, and the current choice.
     virtual DeviceChoices deviceChoices() = 0;
-    // What a pair of devices of this device type offers, listed in the settings window before
-    // they are applied (issue #159). Empty for a device that cannot be found.
+    // What a pair of devices of this device type offers, listed in the settings window before they are
+    // applied. Empty for a device that cannot be found.
     virtual DeviceOffer offerFor (const std::string& inputDevice, const std::string& outputDevice) = 0;
 
     // Called (message thread) with each device change that matters (engine::classifyDeviceChange).

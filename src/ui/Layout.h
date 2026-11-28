@@ -16,7 +16,7 @@ inline constexpr int topBarHeight = 52;
 inline constexpr int noticeLineHeight = 28;
 inline constexpr int trackColumnWidth = 460;
 inline constexpr int trackRowHeight = 98;
-// The Loop/Marker strip above the ruler in every mode (issue #227, ui/MarkerStrip.h).
+// The Loop/Marker strip above the ruler in every mode (ui/MarkerStrip.h).
 inline constexpr int markerStripHeight = 20;
 
 struct MainLayout
@@ -29,10 +29,9 @@ struct MainLayout
 MainLayout mainLayout (juce::Rectangle<int> window);
 
 // Left: Record · Edit · Transcribe, then the control indicator. Centre: ⏮ ▶/■ ● and the clock. Right: Undo,
-// Redo, then the export slot, which holds the Export... button, or the running export's progress
-// (issue #200). The indicator's slot is kept whether or not it shows, so nothing moves when a
-// control client connects (issue #177); Undo and Redo narrow below 190 to make room at small
-// widths.
+// Redo, then the export slot, which holds the Export... button, or the running export's progress.
+// The indicator's slot is kept whether or not it shows, so nothing moves when a control client
+// connects; Undo and Redo narrow below 190 to make room at small widths.
 struct TopBarLayout
 {
     std::array<juce::Rectangle<int>, 3> modeButtons;
@@ -43,14 +42,13 @@ struct TopBarLayout
     juce::Rectangle<int> clock;
     juce::Rectangle<int> undo;
     juce::Rectangle<int> redo;
-    // Transpose (issue #209): the whole slot, and in it the caption over the field, "st" and the
-    // spinner.
+    // Transpose: the whole slot, and in it the caption over the field, "st" and the spinner.
     juce::Rectangle<int> transpose;
     juce::Rectangle<int> transposeCaption;
     juce::Rectangle<int> transposeField;
     juce::Rectangle<int> transposeUnit;
     juce::Rectangle<int> transposeSpinner;
-    // Practice Speed (issue #212), before Transpose, laid out the same way with "%".
+    // Practice Speed, before Transpose, laid out the same way with "%".
     juce::Rectangle<int> practiceSpeed;
     juce::Rectangle<int> practiceSpeedCaption;
     juce::Rectangle<int> practiceSpeedField;
@@ -61,12 +59,12 @@ struct TopBarLayout
 
 TopBarLayout topBarLayout (juce::Rectangle<int> bar);
 
-// Record mode (issues #27, #32, #35, issue #9 resolution, variant C): on the left the stage bar
-// (the pre-roll picker after its caption at its left end; the camera arm, then the camera picker,
-// at its right end) over the camera stage; in a right column of trackColumnWidth the Track rows,
-// the Add Track and Import buttons side by side under the last row, then the Passes list filling
-// the rest. Along the bottom, full width, the Backing Track look-ahead strip and under it the
-// whole-Song overview, with the read-only Loop/Marker strip (issue #227) right above it.
+// Record mode: on the left the stage bar (the pre-roll picker after its caption at its left end;
+// the camera arm, then the camera picker, at its right end) over the camera stage; in a right
+// column of trackColumnWidth the Track rows, the Add Track and Import buttons side by side under
+// the last row, then the Passes list filling the rest. Along the bottom, full width, the Backing
+// Track look-ahead strip and under it the whole-Song overview, with the read-only Loop/Marker strip
+// right above it.
 inline constexpr int stageBarHeight = 30;
 inline constexpr int lookAheadStripHeight = 124;
 inline constexpr int songOverviewHeight = 40;
@@ -89,13 +87,13 @@ struct RecordPageLayout
 
 RecordPageLayout recordPageLayout (juce::Rectangle<int> page, int numTracks);
 
-// The grip (issue #138) on the left, level with the name; everything else lines up with the name.
+// The grip on the left, level with the name; everything else lines up with the name.
 // Top line, left to right: name, A (arm), M, S, input picker, Monitoring (with its count of
-// active Inserts). Middle line, under the name: the Track's Insert Chain (issue #34), laid out by
+// active Inserts). Middle line, under the name: the Track's Insert Chain, laid out by
 // insertChainLayout (horizontal). Next line, from the name's left edge: the horizontal volume
-// fader (issue #130), then its dB text at the right. Bottom line: the fader's level meter (issue
-// #131), spanning the thumb's travel so a peak lines up with the thumb at the same dB, and the clip
-// indicator at the meter's right end.
+// fader, then its dB text at the right. Bottom line: the fader's level meter, spanning the thumb's
+// travel so a peak lines up with the thumb at the same dB, and the clip indicator at the meter's
+// right end.
 inline constexpr int trackRowFaderHeight = 18;
 inline constexpr int trackRowVolumeTextWidth = 56;
 inline constexpr int trackRowMeterHeight = 6;
@@ -103,8 +101,8 @@ inline constexpr int trackRowClipSize = 8;
 // A fader's thumb length along its travel (ui/Mixer.h MixerFader): the travel is the fader's length
 // less one thumb, so its ends sit half a thumb in from the fader's.
 inline constexpr int faderThumbSize = 10;
-// The grip (⋮⋮) that drags a Track to reorder it (issue #138), at the left of an Edit Track
-// header's and a Record row's name.
+// The grip (⋮⋮) that drags a Track to reorder it, at the left of an Edit Track header's and a
+// Record row's name.
 inline constexpr int trackGripWidth = 14;
 
 struct TrackRowLayout
@@ -125,10 +123,10 @@ struct TrackRowLayout
 
 TrackRowLayout trackRowLayout (juce::Rectangle<int> row);
 
-// Edit mode (issue #28, issue #9 resolution): the Clip toolbar, the timeline, and under a
-// draggable divider the Mixer region (issue #31), which can be hidden. While the camera is Armed
-// the Video Preview (issue #198) takes the Mixer region's right end, videoPreviewWidth wide at the
-// region's full height, inset as the Mixer's strips are; it hides with the region.
+// Edit mode: the Clip toolbar, the timeline, and under a draggable divider the Mixer region, which
+// can be hidden. While the camera is Armed the Video Preview takes the Mixer region's right end,
+// videoPreviewWidth wide at the region's full height, inset as the Mixer's strips are; it hides
+// with the region.
 inline constexpr int clipToolbarHeight = 36;
 inline constexpr int mixerDividerHeight = 6;
 inline constexpr int minimumMixerHeight = 220;
@@ -140,7 +138,7 @@ struct EditPageLayout
 {
     juce::Rectangle<int> clipToolbar;
     juce::Rectangle<int> timeline;
-    juce::Rectangle<int> passesButton; // over the timeline's ruler corner (issue #30)
+    juce::Rectangle<int> passesButton; // over the timeline's ruler corner
     juce::Rectangle<int> mixerDivider; // empty when the Mixer region is hidden
     juce::Rectangle<int> mixer;        // empty when the Mixer region is hidden
     juce::Rectangle<int> videoPreview; // empty when the camera is not Armed or the Mixer region is hidden
@@ -173,15 +171,15 @@ struct ClipToolbarLayout
 ClipToolbarLayout clipToolbarLayout (juce::Rectangle<int> bar);
 
 // The timeline: a header column of laneHeaderWidth on the left; on the right the ruler, the
-// Camera lane, one lane per Track, each followed by its unfolded Take Lanes (issue #30), and the
-// horizontal scroll bar along the bottom. Rows keep their height. Above the ruler, the Loop/Marker
-// strip (issue #227) with its own corner over the header column.
+// Camera lane, one lane per Track, each followed by its unfolded Take Lanes, and the horizontal
+// scroll bar along the bottom. Rows keep their height. Above the ruler, the Loop/Marker strip with
+// its own corner over the header column.
 //
-// Vertical scrolling (issue #127): the Track rows (headers, lanes, Take Lanes) sit in the tracks
-// viewport between the Camera lane and the horizontal scroll bar, moved up by the vertical scroll;
-// rows outside it are cut off by the Timeline. When they are taller than the viewport, a vertical
-// scroll bar of timelineScrollBarHeight runs beside them at the right edge, and the ruler, Camera
-// lane, lanes and horizontal scroll bar end left of it.
+// The Track rows (headers, lanes, Take Lanes) sit in the tracks viewport between the Camera lane
+// and the horizontal scroll bar, moved up by the vertical scroll; rows outside it are cut off by
+// the Timeline. When they are taller than the viewport, a vertical scroll bar of
+// timelineScrollBarHeight runs beside them at the right edge, and the ruler, Camera lane, lanes and
+// horizontal scroll bar end left of it.
 inline constexpr int laneHeaderWidth = 174;
 inline constexpr int rulerHeight = 24;
 inline constexpr int cameraLaneHeight = 36;
@@ -196,7 +194,7 @@ struct TimelineLayout
     juce::Rectangle<int> rulerCorner;
     juce::Rectangle<int> ruler;
     juce::Rectangle<int> cameraHeader;
-    juce::Rectangle<int> cameraArm; // the Camera lane header's A, at a Track header's A (issue #198)
+    juce::Rectangle<int> cameraArm; // the Camera lane header's A, at a Track header's A
     juce::Rectangle<int> cameraLane;
     std::vector<juce::Rectangle<int>> trackHeaders;
     std::vector<juce::Rectangle<int>> trackLanes;
@@ -224,8 +222,8 @@ int clampTimelineScroll (int verticalScroll, int tracksHeight, int viewportHeigh
 // when they are taller than the viewport.
 int revealTimelineScroll (int verticalScroll, int spanTop, int spanBottom, int viewportHeight);
 
-// Top row: the grip (issue #138), then the name. Under it, the Take Lanes toggle ("▸ 3 Takes"),
-// then A, M and S, then ×.
+// Top row: the grip, then the name. Under it, the Take Lanes toggle ("▸ 3 Takes"), then A, M and
+// S, then ×.
 struct TrackHeaderLayout
 {
     juce::Rectangle<int> grip;
@@ -239,7 +237,7 @@ struct TrackHeaderLayout
 
 TrackHeaderLayout trackHeaderLayout (juce::Rectangle<int> header);
 
-// An Insert Chain (issue #34): "+ Insert" and one chip per slot (its name, bypass, remove).
+// An Insert Chain: "+ Insert" and one chip per slot (its name, bypass, remove).
 // Horizontal (Record rows): "+ Insert" first, then chips of insertChipWidth left to right.
 // Vertical (Mixer strips): chips of the area's width stacked from the top, "+ Insert" at the
 // bottom. Chips that do not fit are empty (cut off).
@@ -271,17 +269,17 @@ InsertChipLayout insertChipLayout (juce::Rectangle<int> chip);
 // whose centre is before `point` (above it when vertical, left of it when horizontal).
 std::size_t insertDropIndex (const std::vector<juce::Rectangle<int>>& chips, std::size_t dragged, juce::Point<int> point, bool vertical);
 
-// Where a dragged Track lands (issue #138), as an index for song::moveTrack. `rows` are the
-// Tracks' rows top to bottom in Song order (an Edit Track's lane with its unfolded Take Lanes, or a
-// Record row), as vertical spans: the index is the number of other rows whose centre is above `y`.
+// Where a dragged Track lands, as an index for song::moveTrack. `rows` are the Tracks' rows top to
+// bottom in Song order (an Edit Track's lane with its unfolded Take Lanes, or a Record row), as
+// vertical spans: the index is the number of other rows whose centre is above `y`.
 std::size_t trackDropIndex (const std::vector<juce::Range<int>>& rows, std::size_t dragged, int y);
 
 // The y of the insertion line for a drop index: midway between the other rows it falls between,
 // the first one's top before them all, the last one's bottom after them all.
 int trackDropLineY (const std::vector<juce::Range<int>>& rows, std::size_t dragged, std::size_t dropIndex);
 
-// The Mixer (issue #31): one strip of mixerStripWidth per Track from the left, and the Master
-// strip at the right edge. Strips that do not fit before the Master are empty (cut off).
+// The Mixer: one strip of mixerStripWidth per Track from the left, and the Master strip at the
+// right edge. Strips that do not fit before the Master are empty (cut off).
 inline constexpr int mixerStripWidth = 110;
 
 struct MixerLayout
@@ -309,9 +307,9 @@ struct MixerStripLayout
 
 MixerStripLayout mixerStripLayout (juce::Rectangle<int> strip);
 
-// Edit's Passes list (issue #30): a panel under the Passes button, one row per Pass (newest
-// first), each with its title, heard status and a Bring back button. The panel is kept inside
-// `page`; rows past its bottom are cut off.
+// Edit's Passes list: a panel under the Passes button, one row per Pass (newest first), each with
+// its title, heard status and a Bring back button. The panel is kept inside `page`; rows past its
+// bottom are cut off.
 inline constexpr int passesPanelWidth = 560;
 inline constexpr int passRowHeight = 30;
 inline constexpr int passesPanelHeaderHeight = 26;
@@ -337,12 +335,10 @@ struct PassRowLayout
 
 PassRowLayout passRowLayout (juce::Rectangle<int> row);
 
-// Transcribe mode (issue #225): the whole-Song overview strip on top, under it the Loop/Marker
-// strip (issue #227) over the ruler over the one tall waveform; at the left, full height and
-// transcribeMarkersWidth wide, the Loop cards (issue #228) in its top half over the Markers list
-// (issue #227), and at the right, full height, the
-// Transcribe column of transcribeColumnWidth while it shows (empty while hidden: the rest takes its
-// width).
+// Transcribe mode: the whole-Song overview strip on top, under it the Loop/Marker strip over the
+// ruler over the one tall waveform; at the left, full height and transcribeMarkersWidth wide, the
+// Loop cards in its top half over the Markers list, and at the right, full height, the Transcribe
+// column of transcribeColumnWidth while it shows (empty while hidden: the rest takes its width).
 inline constexpr int transcribeOverviewHeight = 56;
 inline constexpr int transcribeRulerHeight = 22;
 inline constexpr int transcribeColumnWidth = 200;
@@ -363,12 +359,11 @@ TranscribePageLayout transcribePageLayout (juce::Rectangle<int> page, bool colum
 
 // Inside the Transcribe column, in its own coordinates: the "LISTENING" heading, then Practice
 // Speed and Transpose, each a caption over its field, unit and spinner (Transpose's "st" followed
-// by its cents field and "ct", issue #232), then the Focus Track's octave shift (issue #233): an
-// "OCTAVE" caption over four buttons (−1, 0, +1, +2, transcribeOctaveButtonWidth each) and a
-// spinner, then its band filter (issue #234): a "FILTER" caption over an On toggle, the low cut
-// field and "Hz", and the high cut field and "Hz", then the "TRANSCRIBE MIX"
-// caption over the Track list (issue #226): one row of transcribeTrackRowHeight per Track, in Song
-// order, from the top of `tracks`.
+// by its cents field and "ct"), then the Focus Track's octave shift: an "OCTAVE" caption over four
+// buttons (−1, 0, +1, +2, transcribeOctaveButtonWidth each) and a spinner, then its band filter: a
+// "FILTER" caption over an On toggle, the low cut field and "Hz", and the high cut field and "Hz",
+// then the "TRANSCRIBE MIX" caption over the Track list: one row of transcribeTrackRowHeight per
+// Track, in Song order, from the top of `tracks`.
 inline constexpr int transcribeTrackRowHeight = 26;
 inline constexpr int transcribeOctaveButtonWidth = 30;
 inline constexpr int transcribeOctaveButtonCount = 4;

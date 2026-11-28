@@ -39,7 +39,7 @@ struct CameraMovie
     double longestGapSeconds = 0.0;     // the longest interval between two written frames
 };
 
-// A movie being completed off the camera's calling thread (issue #70); ready once the file is.
+// A movie being completed off the camera's calling thread; ready once the file is.
 using MovieCompletion = std::future<core::Expected<CameraMovie>>;
 
 // A completion that is already ready: for a movie that could not be ended, or completed at once.
@@ -57,9 +57,8 @@ public:
 
     // The cameras this machine has now.
     virtual std::vector<CameraDevice> devices() = 0;
-    // True once after a camera was connected or disconnected since the previous call (issue #41):
-    // the caller lists devices() again. The open camera stays "open" after it is unplugged (its
-    // feed and a movie being written simply stop getting frames) until close().
+    // True once after a camera was connected or disconnected since the previous call: the caller
+    // lists devices() again. The open camera stays "open" after it is unplugged until close().
     virtual bool takeDevicesChanged() = 0;
 
     // Opens this camera (the system default for an empty or unknown id) and starts its live feed;
@@ -75,10 +74,10 @@ public:
     // Errors: capture.camera_not_open, capture.movie_write_failed (path, reason).
     virtual core::Expected<void> beginMovie (const juce::File& movieFile) = 0;
     // Stops writing and returns at once; the file is completed off the calling thread (AVFoundation
-    // may take seconds, issue #70) and the future becomes ready once it is. The movie's facts (camera,
-    // clock rate, drops) are those of the moment it ended: the camera may close or begin the next
-    // movie meanwhile. Implementations complete it with std::async, whose future waits for the
-    // completion when destroyed.
+    // may take seconds) and the future becomes ready once it is. The movie's facts (camera, clock
+    // rate, drops) are those of the moment it ended: the camera may close or begin the next movie
+    // meanwhile. Implementations complete it with std::async, whose future waits for the completion
+    // when destroyed.
     // Errors: capture.camera_not_open (no movie is being written, e.g. the camera closed),
     // capture.movie_no_frames, capture.movie_write_failed (path, reason).
     virtual MovieCompletion endMovie() = 0;

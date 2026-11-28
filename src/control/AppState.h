@@ -14,31 +14,31 @@ class MainComponent;
 class Workspace;
 } // namespace overdub::ui
 
-// The app state (issue #167, ADR 0008): one JSON object of everything a verifier can inspect,
-// read from the owners' public getters. Reading it changes nothing: no meter peak is taken (meters
-// are the values the UI last showed), nothing is logged, no dialog opens. Message thread only.
+// The app state (ADR 0008): one JSON object of everything a verifier can inspect, read from the
+// owners' public getters. Reading it changes nothing: no meter peak is taken (meters are the
+// values the UI last showed), nothing is logged, no dialog opens. Message thread only.
 //
 // Sections, each a key of the object:
 //   song         null, or {"path": the package folder, "song": song::songToJson}
 //   history      null, or {"can_undo", "undo_label", "can_redo", "redo_label"}
 //   transport    null, or {"playing", "position", "pre_roll_record_point", "running_pass_start",
 //                "running_pass_number" (0 when none), "saving_pass",
-//                "heard_transpose", "transposing", "transpose_rendering" (issue #209),
-//                "heard_transpose_cents" (issue #232),
-//                "practice_speed", "heard_practice_speed", "practice_rendering" (issue #212),
-//                "transcribe_mix_heard" (issue #226: the engine plays the Transcribe Mix),
-//                "octave_shifted_track": null | a Track id, "octave_rendering" (issue #233),
-//                "heard_band_filter": null | {"track_id", "low_hz", "high_hz"} (issue #234),
-//                "heard_loop": null | {"start", "end"} (issue #228: the range the engine loops)}
+//                "heard_transpose", "transposing", "transpose_rendering",
+//                "heard_transpose_cents",
+//                "practice_speed", "heard_practice_speed", "practice_rendering",
+//                "transcribe_mix_heard" (the engine plays the Transcribe Mix),
+//                "octave_shifted_track": null | a Track id, "octave_rendering",
+//                "heard_band_filter": null | {"track_id", "low_hz", "high_hz"},
+//                "heard_loop": null | {"start", "end"} (the range the engine loops)}
 //   activity     {"kind", "progress" 0..1, "counter", "last_finish": null | {"kind", "counter",
 //                "error_code"}}; kind is ui::activityKindNames'; counter counts the activities
 //                started, so it names the running or last one
 //   idle         activity.kind is "idle" (an export or a calibration run is not idle)
 //   view         {"mode"} and, with a Song open, "selected_clip", "selected_video_take",
-//                "selected_marker" (issue #227), "selected_loop" and "loop_start_pending" (a Song
-//                sample or null, issue #228),
+//                "selected_marker", "selected_loop" and "loop_start_pending" (a Song
+//                sample or null),
 //                "timeline" {"first_sample", "samples_per_pixel", "vertical_scroll",
-//                "take_lanes_unfolded": [track ids], "follow_paused" (issue #266)},
+//                "take_lanes_unfolded": [track ids], "follow_paused"},
 //                "transcribe" {"first_sample", "samples_per_pixel", "follow_paused"},
 //                "mixer_visible", "mixer_height",
 //                "passes_panel_open", "export_sheet_shown", "export_form" {"format", "length",

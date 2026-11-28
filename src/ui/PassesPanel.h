@@ -10,10 +10,8 @@
 #include <string>
 #include <vector>
 
-// The Passes list (issue #30, issue #32): a heading, then one row per Pass, newest first
-// (ui/TakeLanes.h passRows), each with its title, heard status and a "↺ Bring back" button. Edit
-// shows it as a panel under "Passes ▾"; Record mode in its right column, where clicking a row
-// (outside its button) jumps to the Pass's start. Thin: it reports gestures by Pass id.
+// The Passes list: one row per Pass, newest first (ui/TakeLanes.h passRows). Edit shows it as a
+// panel under "Passes ▾"; Record mode in its right column. Thin: it reports gestures by Pass id.
 namespace overdub::ui
 {
 class PassesPanel final : public juce::Component

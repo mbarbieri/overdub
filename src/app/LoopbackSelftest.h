@@ -8,13 +8,8 @@
 #include <functional>
 #include <memory>
 
-// `overdub --selftest loopback` (ADR 0005, issue #26): one capture::LoopbackRun on the live
-// device (the same run the calibration flow uses, issue #39), reported as JSON.
-//
-// The report is one JSON object: "selftest": "loopback", "pass", the device fields, the reported
-// latencies and calibration offset the Take was placed with, the plan latency, and the
-// measurement fields (offset_samples: how late Takes land; jitter_samples against
-// jitter_limit_samples). On a failure before measuring, "pass" is false and "error" holds the code.
+// `overdub --selftest loopback` (ADR 0005): one capture::LoopbackRun on the live device, reported
+// as JSON. On a failure before measuring, "pass" is false and "error" holds the code.
 namespace overdub::app
 {
 class LoopbackSelftest final : private juce::Timer

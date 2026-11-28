@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-// AU effects for Insert Chains (issue #33, ADR 0002): discovery (AUv2 and AUv3) and asynchronous,
+// AU effects for Insert Chains (ADR 0002): discovery (AUv2 and AUv3) and asynchronous,
 // out-of-process instantiation through juce::AudioPluginFormatManager. With the JUCE patch
 // (patches/juce-force-auv2-oop.patch) every AU, AUv2 included, is created by
 // AudioComponentInstantiate with kAudioComponentInstantiation_LoadOutOfProcess, in Apple's
@@ -48,14 +48,12 @@ public:
     AudioUnitLoader& operator= (const AudioUnitLoader&) = delete;
 
     // Every installed AU effect (type aufx or aumf), AUv2 and AUv3, sorted by name. Instantiates
-    // nothing. Logs plugin.discovered (info: effects, auv3).
+    // nothing.
     std::vector<AvailableAudioUnit> findEffects();
 
     // Creates the slot's AU out-of-process, initialised at this rate and block size, with stereo
-    // in and out (or mono in, stereo out). Calls `ready` on the message thread, later. Logs
-    // plugin.instantiated (info: slot_id, name, component, auv3, out_of_process,
-    // out_of_process_instantiations, load_ms). Errors (not logged):
-    // plugin.not_found (component), plugin.instantiate_failed (component, reason),
+    // in and out (or mono in, stereo out). Calls `ready` on the message thread, later. Errors (not
+    // logged): plugin.not_found (component), plugin.instantiate_failed (component, reason),
     // plugin.layout_unsupported (component).
     void instantiate (const song::InsertSlot& slot, double sampleRate, int blockSize, ProcessorReady ready);
 
